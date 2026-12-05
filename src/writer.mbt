@@ -213,21 +213,21 @@ pub fn Writer::write_var_u36(self : Writer, v : UInt64) -> Unit {
 pub fn Writer::write_string(self : Writer, v : String) -> Unit {
   let bytes = @utf8.encode(v)
   self.write_var_u36((bytes.length().to_uint64() << 2) | 2UL)
-  self.buf.write_bytes(bytes)
+  self.buf.write_bytesview(bytes)
 }
 
 ///|
 /// Bytes with their length in front: the BINARY type's body.
 pub fn Writer::write_binary(self : Writer, v : Bytes) -> Unit {
   self.write_var_u32(v.length().reinterpret_as_uint())
-  self.buf.write_bytes(v)
+  self.buf.write_bytesview(v)
 }
 
 ///|
 /// Bytes as they are, with no length: for the caller who has already written
 /// one.
 pub fn Writer::write_bytes(self : Writer, v : Bytes) -> Unit {
-  self.buf.write_bytes(v)
+  self.buf.write_bytesview(v)
 }
 
 ///|

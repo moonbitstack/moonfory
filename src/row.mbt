@@ -465,7 +465,7 @@ fn pack(ty : RowType, v : RowValue, base : Int32) -> (Bytes, Int32) raise {
         },
       )
       let buf = Buffer()
-      buf.write_bytes(raw)
+      buf.write_bytesview(raw)
       pad8(buf)
       (buf.to_bytes(), raw.length())
     }
@@ -475,7 +475,7 @@ fn pack(ty : RowType, v : RowValue, base : Int32) -> (Bytes, Int32) raise {
         _ => Buffer().to_bytes()
       }
       let buf = Buffer()
-      buf.write_bytes(raw)
+      buf.write_bytesview(raw)
       pad8(buf)
       (buf.to_bytes(), raw.length())
     }
@@ -493,7 +493,7 @@ fn pack(ty : RowType, v : RowValue, base : Int32) -> (Bytes, Int32) raise {
       })
       let head = Buffer()
       head.write_uint64_le(count.to_uint64())
-      head.write_bytes(null_bitmap(count, nulls))
+      head.write_bytesview(null_bitmap(count, nulls))
       let elems = Buffer()
       let mut running = 0
       let bodies = Buffer()
@@ -519,15 +519,15 @@ fn pack(ty : RowType, v : RowValue, base : Int32) -> (Bytes, Int32) raise {
               let pair = (body_base.to_uint64() << 32) | logical.to_uint64()
               elems.write_uint64_le(pair)
               running = running + body.length()
-              bodies.write_bytes(body)
+              bodies.write_bytesview(body)
             }
         }
       }
       let block = Buffer()
-      block.write_bytes(head.to_bytes())
-      block.write_bytes(elems.to_bytes())
+      block.write_bytesview(head.to_bytes())
+      block.write_bytesview(elems.to_bytes())
       pad8(block)
-      block.write_bytes(bodies.to_bytes())
+      block.write_bytesview(bodies.to_bytes())
       pad8(block)
       (block.to_bytes(), block.length())
     }
@@ -550,8 +550,8 @@ fn pack(ty : RowType, v : RowValue, base : Int32) -> (Bytes, Int32) raise {
       )
       let block = Buffer()
       block.write_uint64_le(keys_size.to_uint64())
-      block.write_bytes(keys_block)
-      block.write_bytes(vals_block)
+      block.write_bytesview(keys_block)
+      block.write_bytesview(vals_block)
       pad8(block)
       (block.to_bytes(), block.length())
     }
@@ -603,7 +603,7 @@ fn pack_row(
           } else {
             let vbase = fixed + var_buf.length()
             let (block, logical) = pack(ty, v, base + vbase)
-            var_buf.write_bytes(block)
+            var_buf.write_bytesview(block)
             let pair = ((base + vbase).to_uint64() << 32) | logical.to_uint64()
             slots[j] = u64_to_8(pair)
           }
@@ -619,7 +619,7 @@ fn pack_row(
       out.write_byte(byte)
     }
   }
-  out.write_bytes(var_buf.to_bytes())
+  out.write_bytesview(var_buf.to_bytes())
   out.to_bytes()
 }
 

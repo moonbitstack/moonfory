@@ -4,6 +4,7 @@
 ///|
 /// The bytes moonfory writes for one of the home page's samples, as hex, or an
 /// empty string for a name it does not know.
+#export_name("sample")
 pub fn sample(name : String) -> String {
   let bytes = try {
     match name {
