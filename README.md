@@ -512,6 +512,10 @@ so a page cannot outlive the function it describes.
 - [Fory type mapping](https://fory.apache.org/docs/specification/fory_type_mapping)
 
 
+## Conformance
+
+CI verifies all targets on `ubuntu-26.04`, `macos-26`, and `windows-2025`, and runs a parallel `interop` job covering `scripts/interop.py`.
+
 ## Licence
 
 Apache-2.0. See [LICENSE](LICENSE).
