@@ -1,6 +1,6 @@
 name = "moonbitstack/moonfory"
 
-version = "0.2.3"
+version = "0.2.4"
 
 readme = "README.md"
 
@@ -33,11 +33,11 @@ keywords = [
 description = "The Fory cross-language binary format for MoonBit."
 
 import {
-  "moonbitstack/moonvar@0.3.4",
+  "moonbitstack/moonvar@0.3.5",
   "moonbitstack/moondate@0.2.3",
-  "moonbitstack/moonmodel@0.2.5",
-  "moonbitstack/moonknob@0.2.2",
-  "moonbitstack/moonbase@0.5.3",
+  "moonbitstack/moonmodel@0.2.6",
+  "moonbitstack/moonknob@0.3.1",
+  "moonbitstack/moonbase@0.6.0",
 }
 
 source = "src"
