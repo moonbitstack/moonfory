@@ -1,6 +1,6 @@
 name = "moonbitstack/moonfory"
 
-version = "0.2.4"
+version = "0.3.0"
 
 readme = "README.md"
 
@@ -27,7 +27,9 @@ keywords = [
   "schema",
   "struct",
   "codec",
-  "moonbit",
+  "pyfory",
+  "protobuf",
+  "flatbuffers",
 ]
 
 description = "The Fory cross-language binary format for MoonBit."
