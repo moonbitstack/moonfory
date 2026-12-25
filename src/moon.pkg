@@ -19,6 +19,7 @@ import {
   "moonbitstack/moonvar/fixed",
   "moonbitstack/moondate",
   "moonbitstack/moonmodel",
+  "moonbitstack/moonmodel/row",
   "moonbitstack/moonknob",
 }
 
@@ -26,4 +27,6 @@ import {
 // expose: base16 is the reference implementation of that encoding.
 import {
   "moonbitstack/moonbase/base16",
+  "moonbitstack/moonmodel",
+  "moonbitstack/moonmodel/row",
 } for "test"

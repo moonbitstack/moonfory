@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "moonbitstack/moonfory"
 
 import {
@@ -8,6 +8,7 @@ import {
   "moonbitstack/moondate",
   "moonbitstack/moonknob",
   "moonbitstack/moonmodel",
+  "moonbitstack/moonmodel/row",
 }
 
 // Values
@@ -209,6 +210,8 @@ pub(all) struct RowSchema {
   fields : Array[RowField]
 }
 pub fn RowSchema::new(Array[RowField]) -> Self
+pub fn RowSchema::of_layout(@row.Layout) -> Self
+pub fn RowSchema::of_model(@moonmodel.Model, defs? : Map[String, @moonmodel.Model]) -> Self raise
 
 #derive(Eq, @debug.Debug)
 pub(all) enum RowType {
@@ -230,6 +233,7 @@ pub(all) enum RowType {
 }
 pub fn RowType::equal(Self, Self) -> Bool
 pub fn RowType::not_equal(Self, Self) -> Bool
+pub fn RowType::of_kind(@moonmodel.Type, format? : String, defs? : Map[String, @moonmodel.Model]) -> Self raise
 pub fn RowType::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)

@@ -57,6 +57,17 @@
         <div class="sig"><pre>fn RowSchema::new(Array[RowField]) -&gt; Self</pre></div>
         <p>Build a schema from an ordered list of fields.</p>
         </div>
+        <div class="api-method" id="of_layout">
+        <h4><a class="anchor" href="#of_layout">of_layout</a></h4>
+        <div class="sig"><pre>fn RowSchema::of_layout(@row.Layout) -&gt; Self</pre></div>
+        <p>Losslessly converts a <code>@moonmodel/row.Layout</code> into a Fory <code>RowSchema</code>.</p>
+        </div>
+        <div class="api-method" id="of_model">
+        <h4><a class="anchor" href="#of_model">of_model</a></h4>
+        <div class="sig"><pre>fn RowSchema::of_model(@moonmodel.Model, defs? : Map[String, @moonmodel.Model]) -&gt; Self raise</pre></div>
+        <p>Builds a <code>RowSchema</code> directly from a <code>@moonmodel.Model</code>.</p>
+        <p>Each field preserves order and sets <code>nullable = field.nullable || !field.required</code>.</p>
+        </div>
         <p class="api-src">Generated from <code>src/pkg.generated.mbti</code> and the doc comments beside this declaration.</p>
         <nav class="pager" aria-label="Previous and next">
         <a class="prev" href="type-RowField.html"><span>previous</span>RowField</a>

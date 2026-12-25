@@ -80,6 +80,13 @@
         <tr><td><code>Map(RowType, RowType)</code></td><td></td></tr>
         <tr><td><code>Struct(Array[RowField])</code></td><td></td></tr>
         </table>
+        <h3>Methods</h3>
+        <div class="api-method" id="of_kind">
+        <h4><a class="anchor" href="#of_kind">of_kind</a></h4>
+        <div class="sig"><pre>fn RowType::of_kind(@moonmodel.Type, format? : String, defs? : Map[String, @moonmodel.Model]) -&gt; Self raise</pre></div>
+        <p>Converts a <code>@moonmodel.Type</code> into a Fory standard row type.</p>
+        <p>Maps <code>Text</code> with <code>format</code> <code>"date"</code> or <code>"duration"</code> to <code>RowType::Date</code> or <code>RowType::Duration</code>, resolves <code>Ref</code> via <code>defs</code>, honors signed 8/16/32/64-bit integers and 32/64-bit floats in <code>Wire</code>, and raises <code>Refused::Unsupported</code> for unsigned wire hints, <code>Any</code>, <code>Raw</code>, or unresolved/recursive references.</p>
+        </div>
         <h3>Built in</h3>
         <p class="api-impls">derives <code>Eq</code> <code>@debug.Debug</code></p>
         <p class="api-src">Generated from <code>src/pkg.generated.mbti</code> and the doc comments beside this declaration.</p>

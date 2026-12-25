@@ -322,3 +322,66 @@ test "the time types round-trip" {
     content="true",
   )
 }
+
+///|
+test "RowSchema::of_model and RowSchema::of_layout match and round-trip a row" {
+  let model = @moonmodel.Model::new("Order", [
+    @moonmodel.Field::new("id", @moonmodel.Big),
+    @moonmodel.Field::new(
+      "qty",
+      @moonmodel.Wire(@moonmodel.Layout::new(@moonmodel.Int, bits=16)),
+    ),
+    @moonmodel.Field::new("note", @moonmodel.Text, required=false),
+    @moonmodel.Field::new(
+      "day",
+      @moonmodel.Text,
+      check=@moonmodel.Check::new(format="date"),
+    ),
+    @moonmodel.Field::new("tags", @moonmodel.Dict(@moonmodel.Int)),
+  ])
+  let from_model = @moonfory.RowSchema::of_model(model)
+  let (layout, skipped) = @row.of(model)
+  assert_eq(skipped.length(), 0)
+  let from_layout = @moonfory.RowSchema::of_layout(layout)
+  assert_eq(from_model.fields, from_layout.fields)
+  let row = @moonfory.Row::new(from_model)
+  row.set(0, @moonfory.RowValue::Int64(99L))
+  row.set(1, @moonfory.RowValue::Int16(7))
+  row.set(2, @moonfory.RowValue::String("rush"))
+  row.set(3, @moonfory.RowValue::Date(20000))
+  row.set(
+    4,
+    @moonfory.RowValue::Map([
+      (@moonfory.RowValue::String("prio"), @moonfory.RowValue::Int32(1)),
+    ]),
+  )
+  let bytes = row.finish()
+  let cur = @moonfory.RowCursor::new(bytes[:], from_layout)
+  assert_eq(cur.get_field(0), @moonfory.RowValue::Int64(99L))
+  assert_eq(cur.get_field(1), @moonfory.RowValue::Int16(7))
+  assert_eq(cur.get_field(2), @moonfory.RowValue::String("rush"))
+  assert_eq(cur.get_field(3), @moonfory.RowValue::Date(20000))
+}
+
+///|
+test "RowType::of_kind refuses unsigned wire hints and Any" {
+  let u16 = @moonmodel.Wire(
+    @moonmodel.Layout::new(@moonmodel.Int, bits=16, unsigned=true),
+  )
+  let bad_u16 = try {
+    ignore(@moonfory.RowType::of_kind(u16))
+    false
+  } catch {
+    @moonfory.Refused::Unsupported(_) => true
+    _ => false
+  }
+  assert_true(bad_u16)
+  let bad_any = try {
+    ignore(@moonfory.RowType::of_kind(@moonmodel.Any))
+    false
+  } catch {
+    @moonfory.Refused::Unsupported(_) => true
+    _ => false
+  }
+  assert_true(bad_any)
+}
