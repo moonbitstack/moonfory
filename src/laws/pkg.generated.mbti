@@ -4,7 +4,17 @@ package "moonbitstack/moonfory/laws"
 // Values
 pub fn clamp_ref_depth(Int32) -> Int32
 
+pub fn field_order_antisym(Int32, Int32) -> Bool
+
+pub fn field_order_trans(Int32, Int32, Int32) -> Bool
+
+pub fn ref_slot_valid(Int32, Int32) -> Bool
+
 pub fn remaining_frame_bytes(Int32, Int32) -> Int32
+
+pub fn row_bitmap_bytes(Int32) -> Int32
+
+pub fn slot_in_bounds(Int32, Int32, Int32, Int32) -> Bool
 
 pub fn valid_type_tag(Int32) -> Bool
 

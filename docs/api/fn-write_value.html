@@ -5,7 +5,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>fn write_value — moonfory API</title>
-    <meta name="description" content="Write a value: the type meta that says what it is, then the body." />
+    <meta name="description" content="Write a value: type ID followed by its body." />
     <link rel="stylesheet" href="../assets/style.css" />
     <script type="module" src="../assets/scrollbar.js"></script>
     <link rel="icon" href="../assets/logo.svg" type="image/svg+xml" />
@@ -41,9 +41,9 @@
       <article class="article">
         <p class="eyebrow">API · fn</p>
         <h2>write_value</h2>
-        <p class="api-meta">Values · defined at <a href="https://github.com/moonbitstack/moonfory/blob/master/src/value.mbt#L191">value.mbt:191</a></p>
-        <div class="code wrap"><button class="copy" data-copy>copy</button><pre>pub fn write_value(Writer, Value) -&gt; Unit raise</pre></div>
-        <p>Write a value: the type meta that says what it is, then the body.</p>
+        <p class="api-meta">Values · defined at <a href="https://github.com/moonbitstack/moonfory/blob/master/src/graph/value.mbt#L147">graph/value.mbt:147</a></p>
+        <div class="code wrap"><button class="copy" data-copy>copy</button><pre>pub fn write_value(@wire.Writer, Value) -&gt; Unit raise</pre></div>
+        <p>Write a value: type ID followed by its body.</p>
         <p class="api-src">Generated from <code>src/pkg.generated.mbti</code> and the doc comments beside this declaration.</p>
         <nav class="pager" aria-label="Previous and next">
         <a class="prev" href="fn-write_body.html"><span>previous</span>write_body</a>

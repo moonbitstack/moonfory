@@ -37,7 +37,7 @@
       <article class="article">
         <p class="eyebrow">API · enum</p>
         <h2>RefFlag</h2>
-        <p class="api-meta">Reading · defined at <a href="https://github.com/moonbitstack/moonfory/blob/master/src/reader.mbt#L11">reader.mbt:11</a></p>
+        <p class="api-meta">Reading · defined at <a href="https://github.com/moonbitstack/moonfory/blob/master/src/wire/reader.mbt#L7">wire/reader.mbt:7</a></p>
         <div class="code wrap"><button class="copy" data-copy>copy</button><pre>pub(all) enum RefFlag {
   Null
   Ref(id~ : Int32)
@@ -45,21 +45,20 @@
   RefValue(id~ : Int32)
 }</pre></div>
         <p>What the byte before a value can say about it.</p>
-        <p>The four flags are the specification's, and they are how a nullable field, a shared value and a value that is simply there are told apart: one byte, before the value, that says which.</p>
         <h3>Variants</h3>
         <table class="api-table">
         <tr><th>Variant</th><th>Meaning</th></tr>
-        <tr><td><code>Null</code></td><td><p><code>0xFD</code>: there is no value. What a nullable field holds when it holds nothing.</p></td></tr>
-        <tr><td><code>Ref(id~ : Int32)</code></td><td><p><code>0xFE</code>: the value is one that has already gone past, and the id says which one. A reference, and the reason this is not a tagged encoder.</p></td></tr>
-        <tr><td><code>NotNull</code></td><td><p><code>0xFF</code>: there is a value here, and it is not tracked.</p></td></tr>
-        <tr><td><code>RefValue(id~ : Int32)</code></td><td><p><code>0x00</code>: there is a value here, and it may be pointed at; the id is the one it is given.</p></td></tr>
+        <tr><td><code>Null</code></td><td><p><code>0xFD</code>: there is no value.</p></td></tr>
+        <tr><td><code>Ref(id~ : Int32)</code></td><td><p><code>0xFE</code>: a reference to a value already written.</p></td></tr>
+        <tr><td><code>NotNull</code></td><td><p><code>0xFF</code>: a non-null untracked value.</p></td></tr>
+        <tr><td><code>RefValue(id~ : Int32)</code></td><td><p><code>0x00</code>: a non-null value that may be referenced later.</p></td></tr>
         </table>
         <h3>Built in</h3>
         <p class="api-impls">derives <code>Eq</code> <code>@debug.Debug</code></p>
         <p class="api-src">Generated from <code>src/pkg.generated.mbti</code> and the doc comments beside this declaration.</p>
         <nav class="pager" aria-label="Previous and next">
         <a class="prev" href="type-Reader.html"><span>previous</span>Reader</a>
-        <a class="next" href="fn-compare_field.html"><span>next</span>compare_field</a>
+        <a class="next" href="fn-date_of_days.html"><span>next</span>date_of_days</a>
         </nav>
       </article>
     </main>

@@ -5,7 +5,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>fn read_value — moonfory API</title>
-    <meta name="description" content="Read a value: the type meta says what to build, and the body fills it." />
+    <meta name="description" content="Read a value: type ID followed by its body." />
     <link rel="stylesheet" href="../assets/style.css" />
     <script type="module" src="../assets/scrollbar.js"></script>
     <link rel="icon" href="../assets/logo.svg" type="image/svg+xml" />
@@ -41,9 +41,9 @@
       <article class="article">
         <p class="eyebrow">API · fn</p>
         <h2>read_value</h2>
-        <p class="api-meta">Values · defined at <a href="https://github.com/moonbitstack/moonfory/blob/master/src/value.mbt#L210">value.mbt:210</a></p>
-        <div class="code wrap"><button class="copy" data-copy>copy</button><pre>pub fn read_value(Reader) -&gt; Value raise</pre></div>
-        <p>Read a value: the type meta says what to build, and the body fills it.</p>
+        <p class="api-meta">Values · defined at <a href="https://github.com/moonbitstack/moonfory/blob/master/src/graph/value.mbt#L165">graph/value.mbt:165</a></p>
+        <div class="code wrap"><button class="copy" data-copy>copy</button><pre>pub fn read_value(@wire.Reader) -&gt; Value raise</pre></div>
+        <p>Read a value: type ID followed by its body.</p>
         <p class="api-src">Generated from <code>src/pkg.generated.mbti</code> and the doc comments beside this declaration.</p>
         <nav class="pager" aria-label="Previous and next">
         <a class="prev" href="fn-read_body.html"><span>previous</span>read_body</a>

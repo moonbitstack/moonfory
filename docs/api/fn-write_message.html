@@ -5,7 +5,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>fn write_message — moonfory API</title>
-    <meta name="description" content="Write a value as a complete message: the root's flag, the type ID, then everything after it." />
+    <meta name="description" content="Write a value as a complete message: root ref flag, type ID, and body." />
     <link rel="stylesheet" href="../assets/style.css" />
     <script type="module" src="../assets/scrollbar.js"></script>
     <link rel="icon" href="../assets/logo.svg" type="image/svg+xml" />
@@ -34,8 +34,6 @@
         <a href="fn-load.html">load</a>
         <a href="fn-loads.html">loads</a>
         <a href="fn-read_message.html">read_message</a>
-        <a href="type-Shared.html">Shared</a>
-        <a href="fn-shared.html">shared</a>
         <a href="fn-write_message.html" aria-current="page">write_message</a>
         <div class="grp">All items</div>
         <a href="index.html">API index</a>
@@ -44,13 +42,12 @@
       <article class="article">
         <p class="eyebrow">API · fn</p>
         <h2>write_message</h2>
-        <p class="api-meta">Messages · defined at <a href="https://github.com/moonbitstack/moonfory/blob/master/src/codec.mbt#L496">codec.mbt:496</a></p>
-        <div class="code wrap"><button class="copy" data-copy>copy</button><pre>pub fn[T : Codec] write_message(Writer, T) -&gt; Unit raise</pre></div>
-        <p>Write a value as a complete message: the root's flag, the type ID, then everything after it.</p>
-        <p>The flag belongs to the message and not to the value — the specification's <code>write_ref_or_null</code> runs here as it runs before a nullable field — so it is written where the message is, and not in <code>write_data</code>, which belongs to the value. A message with no value in it is the flag alone.</p>
+        <p class="api-meta">Messages · defined at <a href="https://github.com/moonbitstack/moonfory/blob/master/src/graph/codec.mbt#L18">graph/codec.mbt:18</a></p>
+        <div class="code wrap"><button class="copy" data-copy>copy</button><pre>pub fn[T : Codec] write_message(@wire.Writer, T) -&gt; Unit raise</pre></div>
+        <p>Write a value as a complete message: root ref flag, type ID, and body.</p>
         <p class="api-src">Generated from <code>src/pkg.generated.mbti</code> and the doc comments beside this declaration.</p>
         <nav class="pager" aria-label="Previous and next">
-        <a class="prev" href="fn-shared.html"><span>previous</span>shared</a>
+        <a class="prev" href="fn-read_message.html"><span>previous</span>read_message</a>
         <a class="next" href="type-Config.html"><span>next</span>Config</a>
         </nav>
       </article>

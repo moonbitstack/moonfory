@@ -38,7 +38,7 @@ test "a typed value is written in the width its type asks for" {
     @base16.encode(@moonfory.dumps(1.5)),
     content="01ff14000000000000f83f",
   )
-  inspect(@base16.encode(@moonfory.dumps("ab")), content="01ff150a6162")
+  inspect(@base16.encode(@moonfory.dumps("ab")), content="01ff15086162")
 }
 
 ///|
@@ -157,7 +157,7 @@ test "a value written twice is sent once and pointed at, when tracking is on" {
     [@moonfory.shared(7, "once"), @moonfory.shared(7, "once")],
     track_ref=true,
   )
-  inspect(@base16.encode(bytes), content="01001602081500126f6e6365fe01")
+  inspect(@base16.encode(bytes), content="01001602081500106f6e6365fe01")
   let back : Array[@moonfory.Shared[String]] = @moonfory.loads(
     bytes,
     track_ref=true,
@@ -173,7 +173,7 @@ test "with tracking off, a shared value is written as itself, twice" {
     @moonfory.shared(7, "once"),
     @moonfory.shared(7, "once"),
   ])
-  inspect(@base16.encode(bytes), content="01ff16020815ff126f6e6365ff126f6e6365")
+  inspect(@base16.encode(bytes), content="01ff16020815ff106f6e6365ff106f6e6365")
   let back : Array[@moonfory.Shared[String]] = @moonfory.loads(bytes)
   inspect(back.length(), content="2")
 }

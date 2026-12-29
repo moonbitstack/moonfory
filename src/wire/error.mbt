@@ -4,9 +4,7 @@
 ///|
 /// Why a message was refused.
 ///
-/// A message that cannot be read is a refusal, never a partial answer: every
-/// name here is something the writer did that the specification does not allow,
-/// and every one of them carries the offset it happened at, because a byte
+/// Every variant carries the byte offset it occurred at, because a byte
 /// stream has no line numbers to point at.
 #derive(Eq, Debug)
 pub(all) suberror Refused {
@@ -24,11 +22,9 @@ pub(all) suberror Refused {
   BadHeader(at~ : Int32, got~ : Int32)
   /// A reference to an id this message has not written yet.
   BadRef(at~ : Int32, got~ : Int32)
-  /// A wire value the format does not define: a reserved string encoding, a
-  /// chunk size of zero, a boolean that is neither.
+  /// A wire value the format does not define.
   BadEncoding(at~ : Int32, got~ : Int32)
-  /// A graph whose cycle reaches back into a value still being built, where
-  /// rebuilding it would recur for ever.
+  /// A graph whose cycle reaches back into a value still being built.
   Cyclic(at~ : Int32, got~ : Int32)
   /// Bytes left over once the value has been read.
   Trailing(at~ : Int32, got~ : Int32)
@@ -57,6 +53,23 @@ pub impl Show for Refused with fn output(self, logger) {
     Trailing(at~, got~) => logger.write_string("Trailing(at=\{at}, got=\{got})")
     Unsupported(kind~) => logger.write_string("Unsupported(kind=\{kind})")
   }
+}
+
+///|
+/// Map a refusal to the stack-wide `@moonward.ErrorClass`.
+///
+/// Resource and budget gates (`TooLarge`, `TooDeep`) map to `Exceeded`;
+/// malformed or unsupported payloads map to `Refused`.
+pub fn Refused::error_class(self : Refused) -> @moonward.ErrorClass {
+  match self {
+    TooLarge(_) | TooDeep(_) => @moonward.ErrorClass::Exceeded
+    _ => @moonward.ErrorClass::Refused
+  }
+}
+
+///|
+pub impl @moonward.ErrorClassified for Refused with fn error_class(self) {
+  Refused::error_class(self)
 }
 
 ///|

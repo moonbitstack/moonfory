@@ -8,7 +8,7 @@
 /// The field names of a struct value, in the order the value carries them.
 fn names_of(value : @moonfory.Value) -> Array[String] {
   match value {
-    @moonfory.Struct(_, fields) => fields.map(fn(pair) { pair.0 })
+    @moonfory.Value::Struct(_, fields) => fields.map(fn(pair) { pair.0 })
     _ => []
   }
 }

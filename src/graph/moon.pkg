@@ -1,0 +1,16 @@
+// Copyright 2026 Leo Cheng
+// SPDX-License-Identifier: Apache-2.0
+
+import {
+  "moonbitlang/core/bigint",
+  "moonbitstack/moonbase/base16",
+  "moonbitstack/moonvar/leb128",
+  "moonbitstack/moonvar/fixed",
+  "moonbitstack/moonvar/pod",
+  "moonbitstack/moonvar/slice",
+  "moonbitstack/moondate",
+  "moonbitstack/moonuuid",
+  "moonbitstack/moonknob",
+  "moonbitstack/moonfory/wire",
+  "moonbitstack/moonfory/meta",
+}

@@ -1,3 +1,15 @@
 predicate valid_ref_depth(depth : Int) {
   depth >= 0 && depth <= 512
 }
+
+predicate row_bitmap_aligned(n : Int, size : Int) {
+  n >= 0 && size >= 0 && size % 8 == 0 && size * 8 >= n
+}
+
+predicate var_slot_in_bounds(base : Int, off : Int, sz : Int, total : Int) {
+  base >= 0 && off >= base && sz >= 0 && off + sz <= total
+}
+
+predicate ref_index_valid(id : Int, len : Int) {
+  len >= 0 && id >= 0 && id < len
+}

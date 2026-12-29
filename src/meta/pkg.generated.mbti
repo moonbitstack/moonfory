@@ -1,0 +1,131 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/moonfory/meta"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+  "moonbitstack/moonfory/wire",
+  "moonbitstack/moonmodel",
+}
+
+// Values
+pub fn compare_field(FieldMeta, FieldMeta) -> Int32
+
+pub fn compare_identifier(FieldMeta, FieldMeta) -> Int32
+
+pub fn compare_text(String, String) -> Int32
+
+pub fn default_of_field(FieldMeta) -> @json.Json?
+
+pub fn match_schemas(StructMeta, StructMeta) -> (Array[(Int32, Int32?)], Array[Int32])
+
+pub fn murmur3_low32(Bytes, UInt32) -> Int32
+
+pub fn read_named_header(@wire.Reader, @wire.MetaStringTable) -> (String, String) raise
+
+pub fn skip_wire_value(@wire.Reader, @wire.TypeId) -> Unit raise
+
+pub fn snake(String) -> String
+
+pub fn write_named_header(@wire.Writer, @wire.TypeId, String, String, @wire.MetaStringTable) -> Unit
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct FieldMeta {
+  desc : @moonmodel.Field
+  ty : @wire.TypeId
+  tag : Int32?
+  track_ref : Bool
+  child : StructMeta?
+  element : @wire.TypeId?
+}
+pub fn FieldMeta::equal(Self, Self) -> Bool
+pub fn FieldMeta::from(@moonmodel.Field, tag? : Int32, track_ref? : Bool, child? : StructMeta, element? : @wire.TypeId) -> Self raise
+pub fn FieldMeta::identifier(Self) -> String
+pub fn FieldMeta::kind(Self) -> @moonmodel.Type
+pub fn FieldMeta::name(Self) -> String
+pub fn FieldMeta::new(String, @wire.TypeId, tag? : Int32, nullable? : Bool, track_ref? : Bool, child? : StructMeta, element? : @wire.TypeId) -> Self
+pub fn FieldMeta::not_equal(Self, Self) -> Bool
+pub fn FieldMeta::nullable(Self) -> Bool
+pub fn FieldMeta::output(Self, &Logger) -> Unit
+pub fn FieldMeta::to_repr(Self) -> @debug.Repr
+pub fn FieldMeta::to_string(Self) -> String
+pub impl Show for FieldMeta
+
+pub struct MetaContext {
+  defs : Array[StructMeta]
+  by_hash : Map[Int32, Int32]
+  strings : @wire.MetaStringTable
+}
+pub fn MetaContext::get(Self, Int32) -> StructMeta?
+pub fn MetaContext::length(Self) -> Int32
+pub fn MetaContext::new() -> Self
+pub fn MetaContext::read_meta(Self, @wire.Reader) -> StructMeta raise
+pub fn MetaContext::write_meta(Self, @wire.Writer, StructMeta) -> Unit
+
+#derive(Eq, @debug.Debug)
+pub struct StructMeta {
+  model_ : @moonmodel.Model
+  id_ : Int32
+  wire_ : Array[(@wire.TypeId, Int32?, Bool, StructMeta?, @wire.TypeId?)]
+}
+pub fn StructMeta::equal(Self, Self) -> Bool
+pub fn StructMeta::fields(Self) -> Array[FieldMeta]
+pub fn StructMeta::find(Self, String) -> FieldMeta?
+pub fn StructMeta::hash(Self) -> Int32
+pub fn StructMeta::hash_hex(Self) -> String
+pub fn StructMeta::model(Self) -> @moonmodel.Model
+pub fn StructMeta::name(Self) -> String
+pub fn StructMeta::new(String, Int32, Array[FieldMeta]) -> Self
+pub fn StructMeta::not_equal(Self, Self) -> Bool
+pub fn StructMeta::of(@moonmodel.Model, user~ : Int32, tags? : Map[String, Int32], refs? : Array[String], children? : Array[Self]) -> Self raise
+pub fn StructMeta::order(Self) -> Array[Int32]
+pub fn StructMeta::ordered(Self) -> Array[FieldMeta]
+pub fn StructMeta::output(Self, &Logger) -> Unit
+pub fn StructMeta::to_repr(Self) -> @debug.Repr
+pub fn StructMeta::to_string(Self) -> String
+pub fn StructMeta::user(Self) -> Int32
+pub impl Show for StructMeta
+
+pub struct TypeResolver {
+  by_id : Map[Int32, StructMeta]
+  by_name : Map[String, StructMeta]
+  unions_id : Map[Int32, UnionMeta]
+  unions_name : Map[String, UnionMeta]
+  exts_id : Map[Int32, &ExtCodec]
+  exts_name : Map[String, &ExtCodec]
+}
+pub fn TypeResolver::ext_by_id(Self, Int32) -> &ExtCodec?
+pub fn TypeResolver::ext_by_name(Self, String, String) -> &ExtCodec?
+pub fn TypeResolver::new() -> Self
+pub fn TypeResolver::register_ext(Self, &ExtCodec, ns? : String, name? : String) -> Unit
+pub fn TypeResolver::register_struct(Self, StructMeta, ns? : String, name? : String) -> Unit
+pub fn TypeResolver::register_union(Self, UnionMeta) -> Unit
+pub fn TypeResolver::struct_by_id(Self, Int32) -> StructMeta?
+pub fn TypeResolver::struct_by_name(Self, String, String) -> StructMeta?
+pub fn TypeResolver::union_by_id(Self, Int32) -> UnionMeta?
+pub fn TypeResolver::union_by_name(Self, String, String) -> UnionMeta?
+
+#derive(Eq, @debug.Debug)
+pub(all) struct UnionMeta {
+  id : Int32
+  ns : String
+  name : String
+  variants : Array[(Int32, String, @wire.TypeId)]
+}
+pub fn UnionMeta::equal(Self, Self) -> Bool
+pub fn UnionMeta::find_tag(Self, Int32) -> (String, @wire.TypeId)?
+pub fn UnionMeta::new(Int32, String, Array[(Int32, String, @wire.TypeId)], ns? : String) -> Self
+pub fn UnionMeta::not_equal(Self, Self) -> Bool
+pub fn UnionMeta::to_repr(Self) -> @debug.Repr
+
+// Type aliases
+
+// Traits
+pub(open) trait ExtCodec {
+  fn ext_id(Self) -> Int32
+  fn write_ext(Self, @wire.Writer) -> Unit raise
+  fn read_ext(Self, @wire.Reader) -> Bytes raise
+}

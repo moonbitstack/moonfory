@@ -340,7 +340,7 @@ test "RowSchema::of_model and RowSchema::of_layout match and round-trip a row" {
     @moonmodel.Field::new("tags", @moonmodel.Dict(@moonmodel.Int)),
   ])
   let from_model = @moonfory.RowSchema::of_model(model)
-  let (layout, skipped) = @row.of(model)
+  let (layout, skipped) = @mrow.of(model)
   assert_eq(skipped.length(), 0)
   let from_layout = @moonfory.RowSchema::of_layout(layout)
   assert_eq(from_model.fields, from_layout.fields)

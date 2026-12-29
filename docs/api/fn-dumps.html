@@ -5,7 +5,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>fn dumps — moonfory API</title>
-    <meta name="description" content="One value as one message: the head, the type ID, and the value." />
+    <meta name="description" content="Encode one value as a complete xlang message." />
     <link rel="stylesheet" href="../assets/style.css" />
     <script type="module" src="../assets/scrollbar.js"></script>
     <link rel="icon" href="../assets/logo.svg" type="image/svg+xml" />
@@ -34,8 +34,6 @@
         <a href="fn-load.html">load</a>
         <a href="fn-loads.html">loads</a>
         <a href="fn-read_message.html">read_message</a>
-        <a href="type-Shared.html">Shared</a>
-        <a href="fn-shared.html">shared</a>
         <a href="fn-write_message.html">write_message</a>
         <div class="grp">All items</div>
         <a href="index.html">API index</a>
@@ -44,10 +42,9 @@
       <article class="article">
         <p class="eyebrow">API · fn</p>
         <h2>dumps</h2>
-        <p class="api-meta">Messages · defined at <a href="https://github.com/moonbitstack/moonfory/blob/master/src/codec.mbt#L561">codec.mbt:561</a></p>
-        <div class="code wrap"><button class="copy" data-copy>copy</button><pre>pub fn[T : Codec] dumps(T, config? : Config, xlang? : Bool, track_ref? : Bool, check_string? : Bool, depth? : Int32, fields? : Int32, graph? : Int32, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Config]) -&gt; Bytes raise</pre></div>
-        <p>One value as one message: the head, the type ID, and the value.</p>
-        <p>The configuration is the record, then this call's flat mirrors: the library preset is beaten by the record, and the record by the flat mirrors, unless <code>wins</code> says otherwise. A flat mirror whose value differs from the record's is what <code>clash</code> arbitrates: taken by <code>wins</code> silently or with a warning, aborted on, or handed to the caller's function.</p>
+        <p class="api-meta">Messages · defined at <a href="https://github.com/moonbitstack/moonfory/blob/master/src/graph/codec.mbt#L48">graph/codec.mbt:48</a></p>
+        <div class="code wrap"><button class="copy" data-copy>copy</button><pre>pub fn[T : Codec] dumps(T, config? : @wire.Config, xlang? : Bool, track_ref? : Bool, check_string? : Bool, depth? : Int32, fields? : Int32, graph? : Int32, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[@wire.Config]) -&gt; Bytes raise</pre></div>
+        <p>Encode one value as a complete xlang message.</p>
         <p class="api-src">Generated from <code>src/pkg.generated.mbti</code> and the doc comments beside this declaration.</p>
         <nav class="pager" aria-label="Previous and next">
         <a class="prev" href="fn-dump.html"><span>previous</span>dump</a>

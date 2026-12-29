@@ -61,6 +61,7 @@ CATEGORY_ORDER = []
 for _, label in CATEGORIES:
     if label not in CATEGORY_ORDER:
         CATEGORY_ORDER.append(label)
+CATEGORY_ORDER.append("Elsewhere")
 
 KIND_LABEL = {
     "struct": "struct",
@@ -153,9 +154,18 @@ ITEM_RE = re.compile(r"^pub(?:\(all\))?\s+(struct|enum|suberror)\s+([A-Za-z_]\w*
 TRAIT_RE = re.compile(r"^pub(?:\((?:all|open)\))?\s+trait\s+([A-Za-z_]\w*)")
 FN_RE = re.compile(r"^pub\s+fn(?:\[[^\]]*\])?\s+([A-Za-z_]\w*)(?:::([A-Za-z_]\w*))?")
 LET_RE = re.compile(r"^pub\s+let\s+([A-Za-z_]\w*)\s*:\s*(.+)$")
+USING_RE = re.compile(r"^pub\s+using\s+")
 IMPL_RE = re.compile(
-    r"^pub\s+impl(?:\[[^\]]*\])?\s+([A-Za-z_]\w*)\s+for\s+((?:@[A-Za-z_]\w*\.)?[A-Za-z_]\w*)"
+    r"^pub\s+impl(?:\[[^\]]*\])?\s+(?:@[A-Za-z_]\w*\.)?([A-Za-z_]\w*)\s+for\s+((?:@[A-Za-z_]\w*\.)?[A-Za-z_]\w*)"
 )
+
+MBTI_FILES = [
+    SRC / "wire" / "pkg.generated.mbti",
+    SRC / "meta" / "pkg.generated.mbti",
+    SRC / "graph" / "pkg.generated.mbti",
+    SRC / "row" / "pkg.generated.mbti",
+    MBTI,
+]
 
 
 def depth(line: str) -> int:
@@ -271,11 +281,33 @@ def read_mbti(path: Path) -> list[Item]:
     for trait, target, sig in impls:
         # `impl Codec for Value` belongs to the type; `impl Codec for Bool`
         # belongs to the trait, because `Bool` has no page of its own here.
+        bare = target.split(".")[-1]
         if target in by_name:
             by_name[target].impls.append(sig)
+        elif bare in by_name:
+            by_name[bare].impls.append(sig)
         elif trait in by_name:
             by_name[trait].impls.append(sig)
     return items
+
+
+def read_all_mbtis() -> tuple[list[Item], list[str]]:
+    """Read subpackage `.mbti` files plus the root facade, deduplicated by name."""
+    items: list[Item] = []
+    seen: set[str] = set()
+    all_lines: list[str] = []
+    for path in MBTI_FILES:
+        if not path.exists():
+            continue
+        lines = path.read_text(encoding="utf-8").splitlines()
+        all_lines.extend(lines)
+        for item in read_mbti(path):
+            key = "%s:%s" % (item.kind, item.name)
+            if key in seen:
+                continue
+            seen.add(key)
+            items.append(item)
+    return items, all_lines
 
 
 def _sig_body(body: list[str]) -> str:
@@ -330,8 +362,11 @@ def scan_sources() -> dict[str, dict]:
     joined without guessing at names.
     """
     found: dict[str, dict] = {}
-    for path in sorted(SRC.glob("*.mbt")):
+    for path in sorted(SRC.rglob("*.mbt")):
         if path.name.endswith("_test.mbt"):
+            continue
+        rel = path.relative_to(SRC).parts
+        if any(p in ("examples", "cmd", "laws", "codegen") for p in rel):
             continue
         _scan_file(path, found)
     return found
@@ -350,7 +385,7 @@ def _scan_file(path: Path, found: dict[str, dict]) -> None:
         text = "\n".join(buffer).strip("\n")
         if text.strip():
             found.setdefault(
-                key, {"doc": text, "file": path.name, "line": line_no}
+                key, {"doc": text, "file": path.relative_to(SRC).as_posix(), "line": line_no}
             )
 
     while i < len(lines):
@@ -476,8 +511,9 @@ def attach(items: list[Item], docs: dict[str, dict]) -> None:
 
 
 def category_of(file: str) -> str:
-    for name, label in CATEGORIES:
-        if name == file:
+    name = Path(file).name
+    for cat_file, label in CATEGORIES:
+        if cat_file == name:
             return label
     return "Elsewhere"
 
@@ -544,7 +580,7 @@ def audit(lines: list[str], items: list[Item]) -> list[str]:
                     "%s::%s is left to %s, which the page does not print" % (owner, name, trait)
                 )
             continue
-        if IMPL_RE.match(line):
+        if IMPL_RE.match(line) or USING_RE.match(line):
             continue
         problems.append("the reader does not understand: %s" % line)
 
@@ -989,12 +1025,14 @@ def main() -> int:
         print("missing %s; run `moon info` first" % MBTI.relative_to(ROOT), file=sys.stderr)
         return 1
 
-    items = order(attach_items())
+    items, mbti_lines = read_all_mbtis()
+    attach(items, scan_sources())
+    items = order(items)
     if not items:
         print("no public items found", file=sys.stderr)
         return 1
 
-    problems = audit(MBTI.read_text(encoding="utf-8").splitlines(), items)
+    problems = audit(mbti_lines, items)
     if problems:
         for problem in problems:
             print("api: %s" % problem, file=sys.stderr)

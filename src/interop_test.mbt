@@ -58,7 +58,7 @@ test "the rest of what Python writes" {
 test "what this package writes, read by another language" {
   let bytes = [
     (@moonfory.dumps(@moonfory.Value::Int(1L)), "01ff060100000000000000"),
-    (@moonfory.dumps(@moonfory.Value::Str("ab")), "01ff150a6162"),
+    (@moonfory.dumps(@moonfory.Value::Str("ab")), "01ff15086162"),
     (
       @moonfory.dumps(@moonfory.Value::Binary(@base16.decode("6162"))),
       "01ff29026162",

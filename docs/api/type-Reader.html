@@ -5,7 +5,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>struct Reader — moonfory API</title>
-    <meta name="description" content="Where a value comes from: the bytes, the place in them, and what has been read already." />
+    <meta name="description" content="Low-level byte reader carrying budget counters and reference replay state." />
     <link rel="stylesheet" href="../assets/style.css" />
     <script type="module" src="../assets/scrollbar.js"></script>
     <link rel="icon" href="../assets/logo.svg" type="image/svg+xml" />
@@ -37,52 +37,50 @@
       <article class="article">
         <p class="eyebrow">API · struct</p>
         <h2>Reader</h2>
-        <p class="api-meta">Reading · defined at <a href="https://github.com/moonbitstack/moonfory/blob/master/src/reader.mbt#L38">reader.mbt:38</a></p>
+        <p class="api-meta">Reading · defined at <a href="https://github.com/moonbitstack/moonfory/blob/master/src/wire/reader.mbt#L30">wire/reader.mbt:30</a></p>
         <div class="code wrap"><button class="copy" data-copy>copy</button><pre>pub(all) struct Reader {
   view : BytesView
   config : Config
   mut at : Int32
   refs : Array[Int32]
-  nodes : Map[Int32, Value]
-  schemas : Map[Int32, StructMeta]
   mut replay : Int32
   replaying : Array[Int32]
   mut depth : Int32
   mut spent : Int32
+  nodes : Map[Int32, Int32]
+  meta_ids : Array[Int32]
 }</pre></div>
-        <p>Where a value comes from: the bytes, the place in them, and what has been read already.</p>
-        <p>The mirror of <code>Writer</code>. A reader keeps two things about references: where each one started, so a value can be read again, and the container being built for each one, so a cycle can point at a value that is not finished.</p>
+        <p>Low-level byte reader carrying budget counters and reference replay state.</p>
+        <p>Higher layers (<code>meta</code>, <code>graph</code>) own schemas and dynamic value nodes; keeping this struct generic over the node slot avoids a cyclic dependency between <code>wire</code> and <code>graph</code>.</p>
         <h3>Fields</h3>
         <table class="api-table">
         <tr><th>Field</th><th>Meaning</th></tr>
-        <tr><td><code>view : BytesView</code></td><td><p>The bytes being read.</p></td></tr>
+        <tr><td><code>view : BytesView</code></td><td><p>The zero-copy bytes view being read.</p></td></tr>
         <tr><td><code>config : Config</code></td><td><p>What this message is read under.</p></td></tr>
         <tr><td><code>mut at : Int32</code></td><td><p>Where the next byte is.</p></td></tr>
         <tr><td><code>refs : Array[Int32]</code></td><td><p>Where the value of each reference id starts.</p></td></tr>
-        <tr><td><code>nodes : Map[Int32, Value]</code></td><td><p>The container being built for each reference id, before it is filled.</p></td></tr>
-        <tr><td><code>schemas : Map[Int32, StructMeta]</code></td><td><p>The structs this reader knows, by the user type ID they are registered under: same-schema mode is an agreement, and this is where it is kept.</p></td></tr>
-        <tr><td><code>mut replay : Int32</code></td><td><p>How deep in a replay this read is: a value being read a second time for a reference does not get a reference id of its own.</p></td></tr>
-        <tr><td><code>replaying : Array[Int32]</code></td><td><p>The offsets of the replays above this one, so a cycle is caught rather than read for ever.</p></td></tr>
+        <tr><td><code>mut replay : Int32</code></td><td><p>How deep in a replay this read is.</p></td></tr>
+        <tr><td><code>replaying : Array[Int32]</code></td><td><p>The offsets of the replays above this one, for cycle detection.</p></td></tr>
         <tr><td><code>mut depth : Int32</code></td><td><p>How deep in the nesting this read is.</p></td></tr>
         <tr><td><code>mut spent : Int32</code></td><td><p>How many bytes of variable-length payload have been declared so far.</p></td></tr>
+        <tr><td><code>nodes : Map[Int32, Int32]</code></td><td><p>Type-erased container nodes indexed by reference id (managed by <code>graph</code>).</p></td></tr>
+        <tr><td><code>meta_ids : Array[Int32]</code></td><td><p>Registered struct schema ids (managed by <code>graph</code>).</p></td></tr>
         </table>
         <h3>Methods</h3>
         <div class="api-method" id="end">
         <h4><a class="anchor" href="#end">end</a></h4>
         <div class="sig"><pre>fn Reader::end(Self) -&gt; Unit raise</pre></div>
-        <p>Refuse the bytes left over once a value has been read.</p>
-        <p>A message with two values in it is two messages, and reading one of them and ignoring the rest is how a truncation goes unnoticed.</p>
+        <p>Refuse any trailing bytes once a message has been read.</p>
         </div>
         <div class="api-method" id="enter">
         <h4><a class="anchor" href="#enter">enter</a></h4>
         <div class="sig"><pre>fn Reader::enter(Self) -&gt; Unit raise</pre></div>
-        <p>Go one level deeper, refusing a message nested past what was configured.</p>
+        <p>Go one level deeper, refusing messages nested past <code>config.depth</code>.</p>
         </div>
         <div class="api-method" id="enter_ref">
         <h4><a class="anchor" href="#enter_ref">enter_ref</a></h4>
         <div class="sig"><pre>fn Reader::enter_ref(Self, Int32) -&gt; Int32 raise</pre></div>
-        <p>Go back to where the value of reference <code>id</code> was written and read it again, which is what a reference asks for when the value was not a container put aside. The answer is the offset to hand to <code>leave_ref</code> afterwards.</p>
-        <p>A reference that points into a value still being read is a cycle this package cannot rebuild — a MoonBit value is finished before it is held — so it is refused rather than read until the stack runs out.</p>
+        <p>Enter a replay of reference <code>id</code>, catching cycles into in-flight values.</p>
         </div>
         <div class="api-method" id="is_done">
         <h4><a class="anchor" href="#is_done">is_done</a></h4>
@@ -97,19 +95,12 @@
         <div class="api-method" id="leave_ref">
         <h4><a class="anchor" href="#leave_ref">leave_ref</a></h4>
         <div class="sig"><pre>fn Reader::leave_ref(Self, Int32) -&gt; Unit</pre></div>
-        <p>Come back from a replay to where the read was.</p>
+        <p>Leave a replay and restore the cursor offset.</p>
         </div>
         <div class="api-method" id="new">
         <h4><a class="anchor" href="#new">new</a></h4>
-        <div class="sig"><pre>fn Reader::new(Bytes, config? : Config, schemas? : Array[StructMeta]) -&gt; Self</pre></div>
-        <p>A reader at the start of <code>bytes</code>, knowing the structs named in <code>schemas</code>.</p>
-        <p>A struct arrives as a user type ID and nothing else, so the schema it stands for has to be given to the reader before it is met.</p>
-        </div>
-        <div class="api-method" id="node">
-        <h4><a class="anchor" href="#node">node</a></h4>
-        <div class="sig"><pre>fn Reader::node(Self, Int32) -&gt; Value?</pre></div>
-        <p>The container being built for a reference id, when there is one.</p>
-        <p>A cycle points at a value that is not finished, so the container is put here before its contents are read, and the reference finds it.</p>
+        <div class="sig"><pre>fn Reader::new(BytesView, config? : Config) -&gt; Self</pre></div>
+        <p>Create a reader at the start of a zero-copy <code>BytesView</code>.</p>
         </div>
         <div class="api-method" id="offset">
         <h4><a class="anchor" href="#offset">offset</a></h4>
@@ -119,12 +110,12 @@
         <div class="api-method" id="read_binary">
         <h4><a class="anchor" href="#read_binary">read_binary</a></h4>
         <div class="sig"><pre>fn Reader::read_binary(Self) -&gt; Bytes raise</pre></div>
-        <p>Bytes with their length in front: the BINARY type's body.</p>
+        <p>Length-prefixed binary payload.</p>
         </div>
         <div class="api-method" id="read_bool">
         <h4><a class="anchor" href="#read_bool">read_bool</a></h4>
         <div class="sig"><pre>fn Reader::read_bool(Self) -&gt; Bool raise</pre></div>
-        <p>A boolean: one byte, and everything but <code>1</code> is false.</p>
+        <p>A boolean: one byte, <code>0</code> or <code>1</code>.</p>
         </div>
         <div class="api-method" id="read_byte">
         <h4><a class="anchor" href="#read_byte">read_byte</a></h4>
@@ -134,23 +125,22 @@
         <div class="api-method" id="read_bytes">
         <h4><a class="anchor" href="#read_bytes">read_bytes</a></h4>
         <div class="sig"><pre>fn Reader::read_bytes(Self, Int32) -&gt; Bytes raise</pre></div>
-        <p><code>n</code> bytes, as they are.</p>
+        <p>Owned copy of the next <code>n</code> bytes.</p>
         </div>
         <div class="api-method" id="read_f32">
         <h4><a class="anchor" href="#read_f32">read_f32</a></h4>
         <div class="sig"><pre>fn Reader::read_f32(Self) -&gt; Float raise</pre></div>
-        <p>A single-precision float.</p>
+        <p>A single-precision float, little endian.</p>
         </div>
         <div class="api-method" id="read_f64">
         <h4><a class="anchor" href="#read_f64">read_f64</a></h4>
         <div class="sig"><pre>fn Reader::read_f64(Self) -&gt; Double raise</pre></div>
-        <p>A double-precision float.</p>
+        <p>A double-precision float, little endian.</p>
         </div>
         <div class="api-method" id="read_head">
         <h4><a class="anchor" href="#read_head">read_head</a></h4>
         <div class="sig"><pre>fn Reader::read_head(Self) -&gt; Unit raise</pre></div>
-        <p>The header byte, checked against what this reader was asked for.</p>
-        <p>A message that does not carry the cross-language flag is a message written by the native format, which is a different format.</p>
+        <p>The header byte, checked against <code>config.xlang</code>.</p>
         </div>
         <div class="api-method" id="read_i16">
         <h4><a class="anchor" href="#read_i16">read_i16</a></h4>
@@ -170,28 +160,32 @@
         <div class="api-method" id="read_i8">
         <h4><a class="anchor" href="#read_i8">read_i8</a></h4>
         <div class="sig"><pre>fn Reader::read_i8(Self) -&gt; Int32 raise</pre></div>
-        <p>Eight bits, read as signed, which is how the reference flags are written.</p>
+        <p>Eight bits, signed.</p>
+        </div>
+        <div class="api-method" id="read_meta_string">
+        <h4><a class="anchor" href="#read_meta_string">read_meta_string</a></h4>
+        <div class="sig"><pre>fn Reader::read_meta_string(Self) -&gt; MetaString raise</pre></div>
+        <p>Read a <code>MetaString</code> frame written by <code>Writer::write_meta_string</code>.</p>
         </div>
         <div class="api-method" id="read_ref_flag">
         <h4><a class="anchor" href="#read_ref_flag">read_ref_flag</a></h4>
         <div class="sig"><pre>fn Reader::read_ref_flag(Self) -&gt; RefFlag raise</pre></div>
-        <p>The byte before a value, and what it says.</p>
-        <p>A reference to an id this message has not written is a refusal: there is nothing to point at.</p>
+        <p>The reference flag byte before a tracked or nullable value.</p>
         </div>
         <div class="api-method" id="read_string">
         <h4><a class="anchor" href="#read_string">read_string</a></h4>
         <div class="sig"><pre>fn Reader::read_string(Self) -&gt; String raise</pre></div>
-        <p>A string: the header says how many bytes and which of the three encodings they are.</p>
+        <p>A string: reads the header, then decodes Latin1 (0), UTF-16LE (1) or UTF-8 (2).</p>
         </div>
         <div class="api-method" id="read_tagged_i64">
         <h4><a class="anchor" href="#read_tagged_i64">read_tagged_i64</a></h4>
         <div class="sig"><pre>fn Reader::read_tagged_i64(Self) -&gt; Int64 raise</pre></div>
-        <p>A sixty-four-bit signed integer that is usually small: four bytes whose low bit says whether eight more follow.</p>
+        <p>A tagged signed sixty-four-bit integer.</p>
         </div>
         <div class="api-method" id="read_tagged_u64">
         <h4><a class="anchor" href="#read_tagged_u64">read_tagged_u64</a></h4>
         <div class="sig"><pre>fn Reader::read_tagged_u64(Self) -&gt; UInt64 raise</pre></div>
-        <p>A sixty-four-bit unsigned integer that is usually small.</p>
+        <p>A tagged unsigned sixty-four-bit integer.</p>
         </div>
         <div class="api-method" id="read_type_id">
         <h4><a class="anchor" href="#read_type_id">read_type_id</a></h4>
@@ -221,62 +215,57 @@
         <div class="api-method" id="read_user_type">
         <h4><a class="anchor" href="#read_user_type">read_user_type</a></h4>
         <div class="sig"><pre>fn Reader::read_user_type(Self) -&gt; (TypeId, Int32) raise</pre></div>
-        <p>A type ID byte and the user type ID after it.</p>
+        <p>A type ID byte followed by its varint32 user type ID.</p>
         </div>
         <div class="api-method" id="read_var_i32">
         <h4><a class="anchor" href="#read_var_i32">read_var_i32</a></h4>
         <div class="sig"><pre>fn Reader::read_var_i32(Self) -&gt; Int32 raise</pre></div>
-        <p>The same for thirty-two bits.</p>
+        <p>A zigzag-folded signed varint of thirty-two bits.</p>
         </div>
         <div class="api-method" id="read_var_i64">
         <h4><a class="anchor" href="#read_var_i64">read_var_i64</a></h4>
         <div class="sig"><pre>fn Reader::read_var_i64(Self) -&gt; Int64 raise</pre></div>
-        <p>A zigzag-folded varint: the signed half of <code>write_var_i64</code>.</p>
+        <p>A zigzag-folded signed varint of sixty-four bits.</p>
         </div>
         <div class="api-method" id="read_var_u32">
         <h4><a class="anchor" href="#read_var_u32">read_var_u32</a></h4>
         <div class="sig"><pre>fn Reader::read_var_u32(Self) -&gt; UInt32 raise</pre></div>
-        <p>A base-128 varint of thirty-two bits.</p>
+        <p>A base-128 unsigned varint of thirty-two bits.</p>
         </div>
         <div class="api-method" id="read_var_u36">
         <h4><a class="anchor" href="#read_var_u36">read_var_u36</a></h4>
         <div class="sig"><pre>fn Reader::read_var_u36(Self) -&gt; UInt64 raise</pre></div>
-        <p>The string header: one byte while it fits in seven bits, a varint when it does not.</p>
+        <p>The string header varint: one byte fast path under 128.</p>
         </div>
         <div class="api-method" id="read_var_u64">
         <h4><a class="anchor" href="#read_var_u64">read_var_u64</a></h4>
         <div class="sig"><pre>fn Reader::read_var_u64(Self) -&gt; UInt64 raise</pre></div>
-        <p>A base-128 varint.</p>
+        <p>A base-128 unsigned varint.</p>
+        </div>
+        <div class="api-method" id="read_view">
+        <h4><a class="anchor" href="#read_view">read_view</a></h4>
+        <div class="sig"><pre>fn Reader::read_view(Self, Int32) -&gt; BytesView raise</pre></div>
+        <p>Zero-copy slice of the next <code>n</code> bytes.</p>
         </div>
         <div class="api-method" id="ref_offset">
         <h4><a class="anchor" href="#ref_offset">ref_offset</a></h4>
         <div class="sig"><pre>fn Reader::ref_offset(Self, Int32) -&gt; Int32 raise</pre></div>
-        <p>Where the value of a reference id starts, so it can be read again.</p>
+        <p>Where the value of a reference id starts.</p>
         </div>
         <div class="api-method" id="remaining">
         <h4><a class="anchor" href="#remaining">remaining</a></h4>
         <div class="sig"><pre>fn Reader::remaining(Self) -&gt; Int32</pre></div>
         <p>How many bytes are still unread.</p>
         </div>
-        <div class="api-method" id="schema">
-        <h4><a class="anchor" href="#schema">schema</a></h4>
-        <div class="sig"><pre>fn Reader::schema(Self, Int32) -&gt; StructMeta?</pre></div>
-        <p>The struct registered under a user type ID, when this reader knows it.</p>
-        </div>
         <div class="api-method" id="seek">
         <h4><a class="anchor" href="#seek">seek</a></h4>
         <div class="sig"><pre>fn Reader::seek(Self, Int32) -&gt; Unit</pre></div>
         <p>Put the reader back at <code>at</code>.</p>
         </div>
-        <div class="api-method" id="set_node">
-        <h4><a class="anchor" href="#set_node">set_node</a></h4>
-        <div class="sig"><pre>fn Reader::set_node(Self, Int32, Value) -&gt; Unit</pre></div>
-        <p>Remember the container being built for a reference id.</p>
-        </div>
         <div class="api-method" id="spend">
         <h4><a class="anchor" href="#spend">spend</a></h4>
         <div class="sig"><pre>fn Reader::spend(Self, Int32) -&gt; Unit raise</pre></div>
-        <p>Count <code>n</code> bytes of declared payload against the budget for one message.</p>
+        <p>Charge <code>n</code> bytes of declared payload against the graph memory budget.</p>
         </div>
         <p class="api-src">Generated from <code>src/pkg.generated.mbti</code> and the doc comments beside this declaration.</p>
         <nav class="pager" aria-label="Previous and next">

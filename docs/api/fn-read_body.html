@@ -5,7 +5,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>fn read_body — moonfory API</title>
-    <meta name="description" content="Read the body of a value whose type is already known." />
+    <meta name="description" content="Read the body of a value whose type ID is already known." />
     <link rel="stylesheet" href="../assets/style.css" />
     <script type="module" src="../assets/scrollbar.js"></script>
     <link rel="icon" href="../assets/logo.svg" type="image/svg+xml" />
@@ -41,9 +41,9 @@
       <article class="article">
         <p class="eyebrow">API · fn</p>
         <h2>read_body</h2>
-        <p class="api-meta">Values · defined at <a href="https://github.com/moonbitstack/moonfory/blob/master/src/value.mbt#L302">value.mbt:302</a></p>
-        <div class="code wrap"><button class="copy" data-copy>copy</button><pre>pub fn read_body(Reader, TypeId) -&gt; Value raise</pre></div>
-        <p>Read the body of a value whose type is already known.</p>
+        <p class="api-meta">Values · defined at <a href="https://github.com/moonbitstack/moonfory/blob/master/src/graph/value.mbt#L207">graph/value.mbt:207</a></p>
+        <div class="code wrap"><button class="copy" data-copy>copy</button><pre>pub fn read_body(@wire.Reader, @wire.TypeId) -&gt; Value raise</pre></div>
+        <p>Read the body of a value whose type ID is already known.</p>
         <p class="api-src">Generated from <code>src/pkg.generated.mbti</code> and the doc comments beside this declaration.</p>
         <nav class="pager" aria-label="Previous and next">
         <a class="prev" href="type-TypeId.html"><span>previous</span>TypeId</a>

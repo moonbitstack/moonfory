@@ -5,7 +5,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>fn shared — moonfory API</title>
-    <meta name="description" content="Mark a value as one that may be shared." />
+    <meta name="description" content="Wrap a value with an explicit sharing key." />
     <link rel="stylesheet" href="../assets/style.css" />
     <script type="module" src="../assets/scrollbar.js"></script>
     <link rel="icon" href="../assets/logo.svg" type="image/svg+xml" />
@@ -27,16 +27,46 @@
 
     <main class="docs">
       <aside class="rail" aria-label="Contents">
-        <div class="grp">Messages</div>
-        <a href="trait-Codec.html">Codec</a>
-        <a href="fn-dump.html">dump</a>
-        <a href="fn-dumps.html">dumps</a>
-        <a href="fn-load.html">load</a>
-        <a href="fn-loads.html">loads</a>
-        <a href="fn-read_message.html">read_message</a>
+        <div class="grp">Elsewhere</div>
+        <a href="fn-bfloat.html">bfloat</a>
+        <a href="fn-compare_field.html">compare_field</a>
+        <a href="fn-compare_identifier.html">compare_identifier</a>
+        <a href="fn-compare_text.html">compare_text</a>
+        <a href="fn-decode_meta_string.html">decode_meta_string</a>
+        <a href="fn-default_of_field.html">default_of_field</a>
+        <a href="trait-ExtCodec.html">ExtCodec</a>
+        <a href="type-FieldMeta.html">FieldMeta</a>
+        <a href="fn-half.html">half</a>
+        <a href="fn-match_schemas.html">match_schemas</a>
+        <a href="type-MetaContext.html">MetaContext</a>
+        <a href="type-MetaEncoding.html">MetaEncoding</a>
+        <a href="type-MetaString.html">MetaString</a>
+        <a href="type-MetaStringTable.html">MetaStringTable</a>
+        <a href="fn-murmur3_low32.html">murmur3_low32</a>
+        <a href="fn-read_f32_pod.html">read_f32_pod</a>
+        <a href="fn-read_f64_pod.html">read_f64_pod</a>
+        <a href="fn-read_i32_pod.html">read_i32_pod</a>
+        <a href="fn-read_named_header.html">read_named_header</a>
+        <a href="type-RowCursor.html">RowCursor</a>
+        <a href="type-RowField.html">RowField</a>
+        <a href="type-RowListCursor.html">RowListCursor</a>
+        <a href="type-RowSchema.html">RowSchema</a>
+        <a href="type-RowType.html">RowType</a>
+        <a href="type-RowValue.html">RowValue</a>
+        <a href="type-RowWriter.html">RowWriter</a>
         <a href="type-Shared.html">Shared</a>
         <a href="fn-shared.html" aria-current="page">shared</a>
-        <a href="fn-write_message.html">write_message</a>
+        <a href="fn-skip_wire_value.html">skip_wire_value</a>
+        <a href="fn-snake.html">snake</a>
+        <a href="type-StructMeta.html">StructMeta</a>
+        <a href="type-TypeResolver.html">TypeResolver</a>
+        <a href="type-UnionMeta.html">UnionMeta</a>
+        <a href="fn-write_f32_array.html">write_f32_array</a>
+        <a href="fn-write_f64_array.html">write_f64_array</a>
+        <a href="fn-write_i32_array.html">write_i32_array</a>
+        <a href="fn-write_i64_array.html">write_i64_array</a>
+        <a href="fn-write_named_header.html">write_named_header</a>
+        <a href="fn-write_raw_array.html">write_raw_array</a>
         <div class="grp">All items</div>
         <a href="index.html">API index</a>
       </aside>
@@ -44,13 +74,13 @@
       <article class="article">
         <p class="eyebrow">API · fn</p>
         <h2>shared</h2>
-        <p class="api-meta">Messages · defined at <a href="https://github.com/moonbitstack/moonfory/blob/master/src/codec.mbt#L309">codec.mbt:309</a></p>
+        <p class="api-meta">Elsewhere · defined at <a href="https://github.com/moonbitstack/moonfory/blob/master/src/graph/ref.mbt#L20">graph/ref.mbt:20</a></p>
         <div class="code wrap"><button class="copy" data-copy>copy</button><pre>pub fn[T] shared(Int32, T) -&gt; Shared[T]</pre></div>
-        <p>Mark a value as one that may be shared.</p>
+        <p>Wrap a value with an explicit sharing key.</p>
         <p class="api-src">Generated from <code>src/pkg.generated.mbti</code> and the doc comments beside this declaration.</p>
         <nav class="pager" aria-label="Previous and next">
         <a class="prev" href="type-Shared.html"><span>previous</span>Shared</a>
-        <a class="next" href="fn-write_message.html"><span>next</span>write_message</a>
+        <a class="next" href="fn-skip_wire_value.html"><span>next</span>skip_wire_value</a>
         </nav>
       </article>
     </main>

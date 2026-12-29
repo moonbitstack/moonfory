@@ -5,7 +5,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>enum Value — moonfory API</title>
-    <meta name="description" content="A value whose type travels with it." />
+    <meta name="description" content="A self-describing xlang dynamic value." />
     <link rel="stylesheet" href="../assets/style.css" />
     <script type="module" src="../assets/scrollbar.js"></script>
     <link rel="icon" href="../assets/logo.svg" type="image/svg+xml" />
@@ -41,7 +41,7 @@
       <article class="article">
         <p class="eyebrow">API · enum</p>
         <h2>Value</h2>
-        <p class="api-meta">Values · defined at <a href="https://github.com/moonbitstack/moonfory/blob/master/src/value.mbt#L15">value.mbt:15</a></p>
+        <p class="api-meta">Values · defined at <a href="https://github.com/moonbitstack/moonfory/blob/master/src/graph/value.mbt#L7">graph/value.mbt:7</a></p>
         <div class="sig"><pre>pub(all) enum Value {
   Null
   Bool(Bool)
@@ -50,42 +50,24 @@
   Float(Double)
   Str(String)
   Binary(Bytes)
-  List(TypeId, Array[Value])
+  List(@wire.TypeId, Array[Value])
   Map(Array[(Value, Value)])
-  Struct(StructMeta, Array[(String, Value)])
+  Struct(@meta.StructMeta, Array[(String, Value)])
   Enum(Int32, Int32)
   Timestamp(Int64, Int32)
   Date(Int64)
   Duration(Int64, Int32)
   …
 }</pre></div><p class="api-more">3 more, listed under variants below.</p>
-        <p>A value whose type travels with it.</p>
-        <p>A message written by another language arrives with nothing but its bytes, so this is what <code>loads</code> builds when the caller has no schema to hand: the cross-language types, the containers, and the three time types.</p>
-        <p>An integer of any width reads as <code>Int</code> or <code>UInt</code> at sixty-four bits, and a float of any width as <code>Float</code>, because a value read without a schema has no width to be. The typed codecs keep the width they were given.</p>
+        <p>A self-describing xlang dynamic value.</p>
         <h3>Variants</h3>
-        <table class="api-table">
-        <tr><th>Variant</th><th>Meaning</th></tr>
-        <tr><td><code>Null</code></td><td><p>Nothing, which is what a nullable field holds when it holds nothing.</p></td></tr>
-        <tr><td><code>Bool(Bool)</code></td><td><p><code>1</code> or <code>0</code>, one byte.</p></td></tr>
-        <tr><td><code>Int(Int64)</code></td><td><p>A signed integer of any width, at sixty-four.</p></td></tr>
-        <tr><td><code>UInt(UInt64)</code></td><td><p>An unsigned integer of any width, at sixty-four.</p></td></tr>
-        <tr><td><code>Float(Double)</code></td><td><p>A float of any width, at double.</p></td></tr>
-        <tr><td><code>Str(String)</code></td><td><p>A string, in whichever of the three encodings it arrived in.</p></td></tr>
-        <tr><td><code>Binary(Bytes)</code></td><td><p>Bytes: the BINARY type.</p></td></tr>
-        <tr><td><code>List(TypeId, Array[Value])</code></td><td><p>A list or a set: which one, and the elements.</p></td></tr>
-        <tr><td><code>Map(Array[(Value, Value)])</code></td><td><p>A map: the pairs, in the order they were written.</p></td></tr>
-        <tr><td><code>Struct(StructMeta, Array[(String, Value)])</code></td><td><p>A struct: its schema, and its fields by name.</p>
-        <p>A writer takes the fields in Fory order whatever order they are given in, and a reader hands them back in the order the schema declares them, so a value written and read again is equal to itself.</p></td></tr>
-        <tr><td><code>Enum(Int32, Int32)</code></td><td><p>An enum: the user type ID of its type, and the variant's ID.</p></td></tr>
-        <tr><td><code>Timestamp(Int64, Int32)</code></td><td><p>Seconds and nanoseconds since the epoch: the TIMESTAMP type.</p></td></tr>
-        <tr><td><code>Date(Int64)</code></td><td><p>Days since the epoch: the DATE type.</p></td></tr>
-        <tr><td><code>Duration(Int64, Int32)</code></td><td><p>Seconds and nanoseconds: the DURATION type.</p></td></tr>
-        <tr><td><code>Decimal(Int32, @bigint.BigInt)</code></td><td><p>A decimal: the scale, and the unscaled value.</p></td></tr>
-        <tr><td><code>Shared(Int32, Value)</code></td><td><p>A value that may be pointed at, and the key it is remembered under.</p>
-        <p>Identity is the caller's, because a MoonBit value carries none: two values filed under the same key are one value on the wire, and the second of them is written as a <code>Pointer</code>.</p></td></tr>
-        <tr><td><code>Pointer(Int32)</code></td><td><p>A reference to a value already written under a key.</p>
-        <p>A cycle read back looks like this: the value it starts at is a <code>Shared</code>, and the field that leads back to it is a <code>Pointer</code> to the same key. That is a value a reader can hold without it holding itself, and a writer can send again byte for byte.</p></td></tr>
-        </table>
+        <p class="api-variants"><code>Null</code> <code>Bool</code> <code>Int</code> <code>UInt</code> <code>Float</code> <code>Str</code> <code>Binary</code> <code>List</code> <code>Map</code> <code>Struct</code> <code>Enum</code> <code>Timestamp</code> <code>Date</code> <code>Duration</code> <code>Decimal</code> <code>Shared</code> <code>Pointer</code></p>
+        <h3>Methods</h3>
+        <div class="api-method" id="at">
+        <h4><a class="anchor" href="#at">at</a></h4>
+        <div class="sig"><pre>fn Value::at(Self, String) -&gt; Self</pre></div>
+        <p>Look up a struct field by name (also accessible via <code>val["name"]</code>).</p>
+        </div>
         <h3>Built in</h3>
         <p class="api-impls">derives <code>Eq</code> <code>@debug.Debug</code></p>
         <p class="api-impls"><code>pub impl Show for Value</code></p>

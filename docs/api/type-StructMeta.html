@@ -5,7 +5,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>struct StructMeta — moonfory API</title>
-    <meta name="description" content="A struct type: the description every projection shares, the user type ID it is registered under, and one wire record per field." />
+    <meta name="description" content="A struct type: shared @moonmodel.Model, user type ID, and per-field wire metadata." />
     <link rel="stylesheet" href="../assets/style.css" />
     <script type="module" src="../assets/scrollbar.js"></script>
     <link rel="icon" href="../assets/logo.svg" type="image/svg+xml" />
@@ -27,10 +27,46 @@
 
     <main class="docs">
       <aside class="rail" aria-label="Contents">
-        <div class="grp">Schemas</div>
+        <div class="grp">Elsewhere</div>
+        <a href="fn-bfloat.html">bfloat</a>
         <a href="fn-compare_field.html">compare_field</a>
+        <a href="fn-compare_identifier.html">compare_identifier</a>
+        <a href="fn-compare_text.html">compare_text</a>
+        <a href="fn-decode_meta_string.html">decode_meta_string</a>
+        <a href="fn-default_of_field.html">default_of_field</a>
+        <a href="trait-ExtCodec.html">ExtCodec</a>
         <a href="type-FieldMeta.html">FieldMeta</a>
+        <a href="fn-half.html">half</a>
+        <a href="fn-match_schemas.html">match_schemas</a>
+        <a href="type-MetaContext.html">MetaContext</a>
+        <a href="type-MetaEncoding.html">MetaEncoding</a>
+        <a href="type-MetaString.html">MetaString</a>
+        <a href="type-MetaStringTable.html">MetaStringTable</a>
+        <a href="fn-murmur3_low32.html">murmur3_low32</a>
+        <a href="fn-read_f32_pod.html">read_f32_pod</a>
+        <a href="fn-read_f64_pod.html">read_f64_pod</a>
+        <a href="fn-read_i32_pod.html">read_i32_pod</a>
+        <a href="fn-read_named_header.html">read_named_header</a>
+        <a href="type-RowCursor.html">RowCursor</a>
+        <a href="type-RowField.html">RowField</a>
+        <a href="type-RowListCursor.html">RowListCursor</a>
+        <a href="type-RowSchema.html">RowSchema</a>
+        <a href="type-RowType.html">RowType</a>
+        <a href="type-RowValue.html">RowValue</a>
+        <a href="type-RowWriter.html">RowWriter</a>
+        <a href="type-Shared.html">Shared</a>
+        <a href="fn-shared.html">shared</a>
+        <a href="fn-skip_wire_value.html">skip_wire_value</a>
+        <a href="fn-snake.html">snake</a>
         <a href="type-StructMeta.html" aria-current="page">StructMeta</a>
+        <a href="type-TypeResolver.html">TypeResolver</a>
+        <a href="type-UnionMeta.html">UnionMeta</a>
+        <a href="fn-write_f32_array.html">write_f32_array</a>
+        <a href="fn-write_f64_array.html">write_f64_array</a>
+        <a href="fn-write_i32_array.html">write_i32_array</a>
+        <a href="fn-write_i64_array.html">write_i64_array</a>
+        <a href="fn-write_named_header.html">write_named_header</a>
+        <a href="fn-write_raw_array.html">write_raw_array</a>
         <div class="grp">All items</div>
         <a href="index.html">API index</a>
       </aside>
@@ -38,70 +74,70 @@
       <article class="article">
         <p class="eyebrow">API · struct</p>
         <h2>StructMeta</h2>
-        <p class="api-meta">Schemas · defined at <a href="https://github.com/moonbitstack/moonfory/blob/master/src/struct.mbt#L259">struct.mbt:259</a></p>
+        <p class="api-meta">Elsewhere · defined at <a href="https://github.com/moonbitstack/moonfory/blob/master/src/meta/schema.mbt#L7">meta/schema.mbt:7</a></p>
         <div class="code wrap"><button class="copy" data-copy>copy</button><pre>pub struct StructMeta {
   model_ : @moonmodel.Model
   id_ : Int32
-  wire_ : Array[(TypeId, Int32?, Bool, StructMeta?, TypeId?)]
+  wire_ : Array[(@wire.TypeId, Int32?, Bool, StructMeta?, @wire.TypeId?)]
 }</pre></div>
-        <p>A struct type: the description every projection shares, the user type ID it is registered under, and one wire record per field.</p>
-        <p>The description is <code>@moonmodel.Model</code>, which is what <code>#model.derive</code> hands back for a MoonBit type. The wire records are index-aligned with the model's fields and carry the three things a description does not: the type ID, the tag and the reference policy.</p>
+        <p>A struct type: shared <code>@moonmodel.Model</code>, user type ID, and per-field wire metadata.</p>
         <h3>Fields</h3>
         <table class="api-table">
         <tr><th>Field</th><th>Meaning</th></tr>
-        <tr><td><code>model_ : @moonmodel.Model</code></td><td><p>The description: the type's name, its documentation, and its fields.</p></td></tr>
+        <tr><td><code>model_ : @moonmodel.Model</code></td><td><p>The description: the type's name, documentation, and fields.</p></td></tr>
         <tr><td><code>id_ : Int32</code></td><td><p>The user type ID written after the type ID byte in same-schema mode.</p></td></tr>
-        <tr><td><code>wire_ : Array[(TypeId, Int32?, Bool, StructMeta?, TypeId?)]</code></td><td><p>Per field, in declaration order: the type ID, the tag, whether it may be shared, the struct it holds, and the element type of the list it holds.</p></td></tr>
+        <tr><td><code>wire_ : Array[(@wire.TypeId, Int32?, Bool, StructMeta?, @wire.TypeId?)]</code></td><td><p>Per field, in declaration order.</p></td></tr>
         </table>
         <h3>Methods</h3>
         <div class="api-method" id="fields">
         <h4><a class="anchor" href="#fields">fields</a></h4>
         <div class="sig"><pre>fn StructMeta::fields(Self) -&gt; Array[FieldMeta]</pre></div>
-        <p>The fields, in the order they are declared, each joined to its wire record.</p>
+        <p>The fields in declaration order.</p>
         </div>
         <div class="api-method" id="find">
         <h4><a class="anchor" href="#find">find</a></h4>
         <div class="sig"><pre>fn StructMeta::find(Self, String) -&gt; FieldMeta?</pre></div>
-        <p>The field a name refers to, which is what a reader needs when the order on the wire is not the order it wants.</p>
+        <p>Look up a field by name.</p>
         </div>
         <div class="api-method" id="hash">
         <h4><a class="anchor" href="#hash">hash</a></h4>
         <div class="sig"><pre>fn StructMeta::hash(Self) -&gt; Int32</pre></div>
-        <p>The number written after a user type ID in same-schema mode.</p>
+        <p>The 32-bit MurmurHash3 x64 128 fingerprint (seed 47) written after a user type ID.</p>
+        </div>
+        <div class="api-method" id="hash_hex">
+        <h4><a class="anchor" href="#hash_hex">hash_hex</a></h4>
+        <div class="sig"><pre>fn StructMeta::hash_hex(Self) -&gt; String</pre></div>
+        <p>Hexadecimal representation of the schema fingerprint via <code>@moonbase/base16</code>.</p>
         </div>
         <div class="api-method" id="model">
         <h4><a class="anchor" href="#model">model</a></h4>
         <div class="sig"><pre>fn StructMeta::model(Self) -&gt; @moonmodel.Model</pre></div>
-        <p>The description, as the projections outside this package read it.</p>
+        <p>The underlying <code>@moonmodel.Model</code>.</p>
         </div>
         <div class="api-method" id="name">
         <h4><a class="anchor" href="#name">name</a></h4>
         <div class="sig"><pre>fn StructMeta::name(Self) -&gt; String</pre></div>
-        <p>The struct's name, which a peer reading in compatible mode sees and which this package writes down in its errors.</p>
+        <p>The struct's name.</p>
         </div>
         <div class="api-method" id="new">
         <h4><a class="anchor" href="#new">new</a></h4>
         <div class="sig"><pre>fn StructMeta::new(String, Int32, Array[FieldMeta]) -&gt; Self</pre></div>
-        <p>A struct described field by field, which is how a schema is written when there is no <code>@moonmodel.Model</code> to hand.</p>
-        <p>The model is built from the fields: its name is <code>name</code>, its fields are the descriptions the caller gave, in the order they were given.</p>
+        <p>Build a struct schema field by field.</p>
         </div>
         <div class="api-method" id="of">
         <h4><a class="anchor" href="#of">of</a></h4>
         <div class="sig"><pre>fn StructMeta::of(@moonmodel.Model, user~ : Int32, tags? : Map[String, Int32], refs? : Array[String], children? : Array[Self]) -&gt; Self raise</pre></div>
-        <p>A struct described by a model, which is what <code>#model.derive</code> produces.</p>
-        <p><code>tags</code> names the fields whose identifier is a tag rather than a name, and <code>refs</code> the fields whose value may be shared; both are empty in the ordinary case, where a field is known by its name and sent as itself.</p>
-        <p>A field whose kind has no wire type is refused: a description this format cannot carry is better named than silently dropped.</p>
+        <p>Build a struct schema from a <code>@moonmodel.Model</code>.</p>
         </div>
         <div class="api-method" id="order">
         <h4><a class="anchor" href="#order">order</a></h4>
         <div class="sig"><pre>fn StructMeta::order(Self) -&gt; Array[Int32]</pre></div>
-        <p>The indices of the fields in Fory order: the order their values are written in, which is not the order they were declared in.</p>
-        <p>The order is computed rather than asked for, because a field added in the middle of a declaration is a change no peer should have to be told about twice.</p>
+        <p>Declaration indices sorted into canonical Fory wire order.</p>
         </div>
         <div class="api-method" id="ordered">
         <h4><a class="anchor" href="#ordered">ordered</a></h4>
         <div class="sig"><pre>fn StructMeta::ordered(Self) -&gt; Array[FieldMeta]</pre></div>
-        <p>The fields in Fory order.</p>
+        <p>The fields sorted into canonical Fory wire order.</p>
         </div>
         <div class="api-method" id="user">
         <h4><a class="anchor" href="#user">user</a></h4>
@@ -113,8 +149,8 @@
         <p class="api-impls"><code>pub impl Show for StructMeta</code></p>
         <p class="api-src">Generated from <code>src/pkg.generated.mbti</code> and the doc comments beside this declaration.</p>
         <nav class="pager" aria-label="Previous and next">
-        <a class="prev" href="type-FieldMeta.html"><span>previous</span>FieldMeta</a>
-        <a class="next" href="type-Row.html"><span>next</span>Row</a>
+        <a class="prev" href="fn-snake.html"><span>previous</span>snake</a>
+        <a class="next" href="type-TypeResolver.html"><span>next</span>TypeResolver</a>
         </nav>
       </article>
     </main>

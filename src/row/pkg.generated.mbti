@@ -1,0 +1,144 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/moonfory/row"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/moonmodel",
+  "moonbitstack/moonvar/slice",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+pub(all) struct Row {
+  schema : RowSchema
+  values : Array[RowValue?]
+}
+pub fn Row::finish(Self) -> Bytes raise
+pub fn Row::new(RowSchema) -> Self
+pub fn Row::set(Self, Int32, RowValue) -> Unit raise
+
+#alias(RowStructCursor)
+pub struct RowCursor {
+  view : BytesView
+  schema : RowSchema
+  bitmap_size : Int32
+  fixed : Int32
+  base : Int32
+}
+pub fn RowCursor::get_bool(Self, Int32) -> Bool
+pub fn RowCursor::get_bytes_view(Self, Int32) -> BytesView
+pub fn RowCursor::get_f32(Self, Int32) -> Float
+pub fn RowCursor::get_f64(Self, Int32) -> Double
+#alias("_[_]")
+pub fn RowCursor::get_field(Self, Int32) -> RowValue raise
+pub fn RowCursor::get_i16(Self, Int32) -> Int32
+pub fn RowCursor::get_i32(Self, Int32) -> Int32
+pub fn RowCursor::get_i64(Self, Int32) -> Int64
+pub fn RowCursor::get_i8(Self, Int32) -> Int32
+pub fn RowCursor::get_list_cursor(Self, Int32) -> RowListCursor?
+pub fn RowCursor::get_str_view(Self, Int32) -> StringView raise
+pub fn RowCursor::get_struct_cursor(Self, Int32) -> Self?
+pub fn RowCursor::is_null(Self, Int32) -> Bool
+pub fn RowCursor::length(Self) -> Int32
+pub fn RowCursor::new(BytesView, RowSchema, base? : Int32) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct RowField {
+  name : String
+  ty : RowType
+  nullable : Bool
+}
+pub fn RowField::equal(Self, Self) -> Bool
+pub fn RowField::not_equal(Self, Self) -> Bool
+pub fn RowField::to_repr(Self) -> @debug.Repr
+
+pub struct RowListCursor {
+  view : BytesView
+  elem : RowType
+  base : Int32
+  count : Int32
+  bitmap_size : Int32
+  region : Int32
+}
+pub fn RowListCursor::get(Self, Int32) -> RowValue raise
+pub fn RowListCursor::is_null(Self, Int32) -> Bool
+pub fn RowListCursor::length(Self) -> Int32
+
+pub(all) struct RowSchema {
+  fields : Array[RowField]
+}
+pub fn RowSchema::new(Array[RowField]) -> Self
+pub fn RowSchema::of_layout(@moonbitstack/moonmodel/row.Layout) -> Self
+pub fn RowSchema::of_model(@moonmodel.Model, defs? : Map[String, @moonmodel.Model]) -> Self raise
+
+#derive(Eq, @debug.Debug)
+pub(all) enum RowType {
+  Bool
+  Int8
+  Int16
+  Int32
+  Int64
+  Float32
+  Float64
+  String
+  Binary
+  Timestamp
+  Date
+  Duration
+  Array(RowType)
+  Map(RowType, RowType)
+  Struct(Array[RowField])
+}
+pub fn RowType::equal(Self, Self) -> Bool
+pub fn RowType::not_equal(Self, Self) -> Bool
+pub fn RowType::of_kind(@moonmodel.Type, format? : String, defs? : Map[String, @moonmodel.Model]) -> Self raise
+pub fn RowType::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) enum RowValue {
+  Null
+  Bool(Bool)
+  Int8(Int32)
+  Int16(Int32)
+  Int32(Int32)
+  Int64(Int64)
+  Float32(Double)
+  Float64(Double)
+  String(String)
+  Binary(Bytes)
+  Timestamp(Int64)
+  Date(Int32)
+  Duration(Int64)
+  Array(Array[RowValue])
+  Map(Array[(RowValue, RowValue)])
+  Struct(Array[RowValue])
+}
+pub fn RowValue::equal(Self, Self) -> Bool
+pub fn RowValue::not_equal(Self, Self) -> Bool
+pub fn RowValue::to_repr(Self) -> @debug.Repr
+
+pub struct RowWriter {
+  slice : @slice.MutByteSlice
+  schema : RowSchema
+  bitmap_size : Int32
+  fixed : Int32
+  mut cursor : Int32
+}
+pub fn RowWriter::finish(Self) -> Bytes
+pub fn RowWriter::length(Self) -> Int32
+pub fn RowWriter::new(@slice.MutByteSlice, RowSchema) -> Self
+pub fn RowWriter::set_bool(Self, Int32, Bool) -> Unit raise @slice.Refused
+pub fn RowWriter::set_bytes(Self, Int32, BytesView) -> Unit raise @slice.Refused
+pub fn RowWriter::set_f32(Self, Int32, Float) -> Unit raise @slice.Refused
+pub fn RowWriter::set_f64(Self, Int32, Double) -> Unit raise @slice.Refused
+pub fn RowWriter::set_i32(Self, Int32, Int32) -> Unit raise @slice.Refused
+pub fn RowWriter::set_i64(Self, Int32, Int64) -> Unit raise @slice.Refused
+pub fn RowWriter::set_null(Self, Int32) -> Unit raise @slice.Refused
+pub fn RowWriter::set_str(Self, Int32, String) -> Unit raise @slice.Refused
+
+// Type aliases
+
+// Traits

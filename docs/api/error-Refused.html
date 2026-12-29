@@ -36,7 +36,7 @@
       <article class="article">
         <p class="eyebrow">API · error</p>
         <h2>Refused</h2>
-        <p class="api-meta">Refusals · defined at <a href="https://github.com/moonbitstack/moonfory/blob/master/src/error.mbt#L12">error.mbt:12</a></p>
+        <p class="api-meta">Refusals · defined at <a href="https://github.com/moonbitstack/moonfory/blob/master/src/wire/error.mbt#L10">wire/error.mbt:10</a></p>
         <div class="code wrap"><button class="copy" data-copy>copy</button><pre>pub(all) suberror Refused {
   Truncated(at~ : Int32, want~ : Int32, got~ : Int32)
   TooLarge(at~ : Int32, limit~ : Int64, got~ : Int64)
@@ -51,7 +51,7 @@
   Unsupported(kind~ : String)
 }</pre></div>
         <p>Why a message was refused.</p>
-        <p>A message that cannot be read is a refusal, never a partial answer: every name here is something the writer did that the specification does not allow, and every one of them carries the offset it happened at, because a byte stream has no line numbers to point at.</p>
+        <p>Every variant carries the byte offset it occurred at, because a byte stream has no line numbers to point at.</p>
         <h3>Constructors</h3>
         <table class="api-table">
         <tr><th>Constructor</th><th>Meaning</th></tr>
@@ -62,18 +62,26 @@
         <tr><td><code>WantType(at~ : Int32, want~ : Int32, got~ : Int32)</code></td><td><p>A type ID where the schema demands a different one.</p></td></tr>
         <tr><td><code>BadHeader(at~ : Int32, got~ : Int32)</code></td><td><p>A header byte that is not an xlang header.</p></td></tr>
         <tr><td><code>BadRef(at~ : Int32, got~ : Int32)</code></td><td><p>A reference to an id this message has not written yet.</p></td></tr>
-        <tr><td><code>BadEncoding(at~ : Int32, got~ : Int32)</code></td><td><p>A wire value the format does not define: a reserved string encoding, a chunk size of zero, a boolean that is neither.</p></td></tr>
-        <tr><td><code>Cyclic(at~ : Int32, got~ : Int32)</code></td><td><p>A graph whose cycle reaches back into a value still being built, where rebuilding it would recur for ever.</p></td></tr>
+        <tr><td><code>BadEncoding(at~ : Int32, got~ : Int32)</code></td><td><p>A wire value the format does not define.</p></td></tr>
+        <tr><td><code>Cyclic(at~ : Int32, got~ : Int32)</code></td><td><p>A graph whose cycle reaches back into a value still being built.</p></td></tr>
         <tr><td><code>Trailing(at~ : Int32, got~ : Int32)</code></td><td><p>Bytes left over once the value has been read.</p></td></tr>
         <tr><td><code>Unsupported(kind~ : String)</code></td><td><p>A value with no cross-language counterpart.</p></td></tr>
         </table>
+        <h3>Methods</h3>
+        <div class="api-method" id="error_class">
+        <h4><a class="anchor" href="#error_class">error_class</a></h4>
+        <div class="sig"><pre>fn Refused::error_class(Self) -&gt; @moonward.ErrorClass</pre></div>
+        <p>Map a refusal to the stack-wide <code>@moonward.ErrorClass</code>.</p>
+        <p>Resource and budget gates (<code>TooLarge</code>, <code>TooDeep</code>) map to <code>Exceeded</code>; malformed or unsupported payloads map to <code>Refused</code>.</p>
+        </div>
         <h3>Built in</h3>
         <p class="api-impls">derives <code>Eq</code> <code>@debug.Debug</code></p>
         <p class="api-impls"><code>pub impl Show for Refused</code></p>
+        <p class="api-impls"><code>pub impl @moonward.ErrorClassified for Refused</code></p>
         <p class="api-src">Generated from <code>src/pkg.generated.mbti</code> and the doc comments beside this declaration.</p>
         <nav class="pager" aria-label="Previous and next">
         <a class="prev" href="fn-span_of_parts.html"><span>previous</span>span_of_parts</a>
-        <span class="next"></span>
+        <a class="next" href="fn-bfloat.html"><span>next</span>bfloat</a>
         </nav>
       </article>
     </main>

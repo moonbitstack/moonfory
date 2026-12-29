@@ -5,7 +5,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>fn load — moonfory API</title>
-    <meta name="description" content="One value read out of a reader the caller owns, which is how several messages written one after another are read back: the reader keeps the position, and its configuration is the reader's." />
+    <meta name="description" content="Decode the next message from an existing Reader." />
     <link rel="stylesheet" href="../assets/style.css" />
     <script type="module" src="../assets/scrollbar.js"></script>
     <link rel="icon" href="../assets/logo.svg" type="image/svg+xml" />
@@ -34,8 +34,6 @@
         <a href="fn-load.html" aria-current="page">load</a>
         <a href="fn-loads.html">loads</a>
         <a href="fn-read_message.html">read_message</a>
-        <a href="type-Shared.html">Shared</a>
-        <a href="fn-shared.html">shared</a>
         <a href="fn-write_message.html">write_message</a>
         <div class="grp">All items</div>
         <a href="index.html">API index</a>
@@ -44,9 +42,9 @@
       <article class="article">
         <p class="eyebrow">API · fn</p>
         <h2>load</h2>
-        <p class="api-meta">Messages · defined at <a href="https://github.com/moonbitstack/moonfory/blob/master/src/codec.mbt#L655">codec.mbt:655</a></p>
-        <div class="code wrap"><button class="copy" data-copy>copy</button><pre>pub fn[T : Codec] load(Reader) -&gt; T raise</pre></div>
-        <p>One value read out of a reader the caller owns, which is how several messages written one after another are read back: the reader keeps the position, and its configuration is the reader's.</p>
+        <p class="api-meta">Messages · defined at <a href="https://github.com/moonbitstack/moonfory/blob/master/src/graph/codec.mbt#L129">graph/codec.mbt:129</a></p>
+        <div class="code wrap"><button class="copy" data-copy>copy</button><pre>pub fn[T : Codec] load(@wire.Reader, loc~ : SourceLoc) -&gt; T raise</pre></div>
+        <p>Decode the next message from an existing <code>Reader</code>.</p>
         <p class="api-src">Generated from <code>src/pkg.generated.mbti</code> and the doc comments beside this declaration.</p>
         <nav class="pager" aria-label="Previous and next">
         <a class="prev" href="fn-dumps.html"><span>previous</span>dumps</a>

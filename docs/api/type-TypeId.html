@@ -36,7 +36,7 @@
       <article class="article">
         <p class="eyebrow">API · enum</p>
         <h2>TypeId</h2>
-        <p class="api-meta">Type IDs · defined at <a href="https://github.com/moonbitstack/moonfory/blob/master/src/typeid.mbt#L14">typeid.mbt:14</a></p>
+        <p class="api-meta">Type IDs · defined at <a href="https://github.com/moonbitstack/moonfory/blob/master/src/wire/typeid.mbt#L14">wire/typeid.mbt:14</a></p>
         <div class="sig"><pre>pub(all) enum TypeId {
   Unknown
   Bool
@@ -115,8 +115,7 @@
         <div class="api-method" id="kind">
         <h4><a class="anchor" href="#kind">kind</a></h4>
         <div class="sig"><pre>fn TypeId::kind(Self) -&gt; @moonmodel.Type</pre></div>
-        <p>The kind a type ID stands for, which is how a wire type is described to a projection that has never heard of this format.</p>
-        <p>The widths collapse — every signed 32-bit type is <code>Int</code>, every 64-bit one a <code>Big</code> — because the description is not the place a width is decided. What the vocabulary has no word for is a <code>Raw</code> naming the wire type, which is what <code>Raw</code> is for; nothing reads inside it, and the wire record beside the description still holds the type ID itself.</p>
+        <p>The <code>@moonmodel.Type</code> a type ID stands for.</p>
         </div>
         <div class="api-method" id="of">
         <h4><a class="anchor" href="#of">of</a></h4>
@@ -127,9 +126,7 @@
         <div class="api-method" id="of_kind">
         <h4><a class="anchor" href="#of_kind">of_kind</a></h4>
         <div class="sig"><pre>fn TypeId::of_kind(@moonmodel.Type) -&gt; Self raise</pre></div>
-        <p>The type ID a kind goes out as.</p>
-        <p>The widths are the compact ones — a field that is <code>Int</code> goes out as a <code>VARINT32</code> and a <code>Big</code> as a <code>VARINT64</code> — because that is what every peer's own mapping table chooses for the same word, and a field only interoperates when the two sides agree on the type ID as well as on the value.</p>
-        <p>A kind the format cannot carry — <code>Any</code>, which has no type ID at all — is refused by name.</p>
+        <p>The type ID a <code>@moonmodel.Type</code> goes out as.</p>
         </div>
         <h3>Built in</h3>
         <p class="api-impls">derives <code>Eq</code> <code>@debug.Debug</code></p>

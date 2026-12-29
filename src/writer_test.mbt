@@ -99,9 +99,9 @@ test "a binary counts itself, and raw bytes do not" {
 ///|
 /// A string is a length and an encoding in one varint, then the bytes.
 test "a string says how long it is and which encoding it is in" {
-  inspect(written(fn(w) { w.write_string("ab") }), content="0a6162")
-  // An empty string still says which encoding it is in: UTF-8, so `2`.
-  inspect(written(fn(w) { w.write_string("") }), content="02")
+  inspect(written(fn(w) { w.write_string("ab") }), content="086162")
+  // An empty string uses Latin1 compact encoding `0`.
+  inspect(written(fn(w) { w.write_string("") }), content="00")
   let r = reader("0a6162")
   inspect(r.read_string(), content="ab")
 }

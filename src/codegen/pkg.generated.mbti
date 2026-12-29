@@ -1,0 +1,55 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/moonfory/codegen"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/moonast/gen",
+  "moonbitstack/moonast/quote",
+  "moonbitstack/moonfory/meta",
+  "moonbitstack/moonfory/wire",
+}
+
+// Values
+pub fn collect_specs(Array[@gen.Decl]) -> Array[Spec]
+
+pub fn emit_all(Array[Spec]) -> String
+
+pub fn emit_struct(Spec) -> String
+
+pub fn emit_union(Spec) -> String
+
+pub fn type_of_name(String) -> @wire.TypeId
+
+// Errors
+
+// Types and methods
+pub struct ForyGen {
+  unit : Unit
+}
+pub fn ForyGen::new() -> Self
+pub impl @gen.Generator for ForyGen
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Kind {
+  Struct
+  Union
+}
+pub fn Kind::equal(Self, Self) -> Bool
+pub fn Kind::not_equal(Self, Self) -> Bool
+pub fn Kind::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Spec {
+  name : String
+  kind : Kind
+  user_id : Int32
+  meta : @meta.StructMeta
+  variants : Array[(Int32, String)]
+}
+pub fn Spec::equal(Self, Self) -> Bool
+pub fn Spec::not_equal(Self, Self) -> Bool
+pub fn Spec::to_repr(Self) -> @debug.Repr
+
+// Type aliases
+
+// Traits

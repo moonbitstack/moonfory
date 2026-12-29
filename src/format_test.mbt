@@ -100,8 +100,8 @@ test "a tagged integer is four bytes while it fits, and nine when it does not" {
 
 ///|
 test "a string is a header of size and encoding, then the bytes" {
-  inspect(wrote(fn(w) { w.write_string("") }), content="02")
-  inspect(wrote(fn(w) { w.write_string("ab") }), content="0a6162")
+  inspect(wrote(fn(w) { w.write_string("") }), content="00")
+  inspect(wrote(fn(w) { w.write_string("ab") }), content="086162")
   inspect(wrote(fn(w) { w.write_string("世界") }), content="1ae4b896e7958c")
 }
 
@@ -109,12 +109,12 @@ test "a string is a header of size and encoding, then the bytes" {
 test "the string header is one byte while it fits in seven bits" {
   let short = repeated('x', 31)
   inspect(
-    wrote(fn(w) { w.write_string(short) }).has_prefix("7e"),
+    wrote(fn(w) { w.write_string(short) }).has_prefix("7c"),
     content="true",
   )
   let long = repeated('x', 32)
   inspect(
-    wrote(fn(w) { w.write_string(long) }).has_prefix("8201"),
+    wrote(fn(w) { w.write_string(long) }).has_prefix("8001"),
     content="true",
   )
 }

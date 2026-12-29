@@ -5,7 +5,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>struct Shared — moonfory API</title>
-    <meta name="description" content="A value that may be written more than once, or that takes part in a cycle." />
+    <meta name="description" content="A value that may be written more than once, or participate in a cycle." />
     <link rel="stylesheet" href="../assets/style.css" />
     <script type="module" src="../assets/scrollbar.js"></script>
     <link rel="icon" href="../assets/logo.svg" type="image/svg+xml" />
@@ -27,16 +27,46 @@
 
     <main class="docs">
       <aside class="rail" aria-label="Contents">
-        <div class="grp">Messages</div>
-        <a href="trait-Codec.html">Codec</a>
-        <a href="fn-dump.html">dump</a>
-        <a href="fn-dumps.html">dumps</a>
-        <a href="fn-load.html">load</a>
-        <a href="fn-loads.html">loads</a>
-        <a href="fn-read_message.html">read_message</a>
+        <div class="grp">Elsewhere</div>
+        <a href="fn-bfloat.html">bfloat</a>
+        <a href="fn-compare_field.html">compare_field</a>
+        <a href="fn-compare_identifier.html">compare_identifier</a>
+        <a href="fn-compare_text.html">compare_text</a>
+        <a href="fn-decode_meta_string.html">decode_meta_string</a>
+        <a href="fn-default_of_field.html">default_of_field</a>
+        <a href="trait-ExtCodec.html">ExtCodec</a>
+        <a href="type-FieldMeta.html">FieldMeta</a>
+        <a href="fn-half.html">half</a>
+        <a href="fn-match_schemas.html">match_schemas</a>
+        <a href="type-MetaContext.html">MetaContext</a>
+        <a href="type-MetaEncoding.html">MetaEncoding</a>
+        <a href="type-MetaString.html">MetaString</a>
+        <a href="type-MetaStringTable.html">MetaStringTable</a>
+        <a href="fn-murmur3_low32.html">murmur3_low32</a>
+        <a href="fn-read_f32_pod.html">read_f32_pod</a>
+        <a href="fn-read_f64_pod.html">read_f64_pod</a>
+        <a href="fn-read_i32_pod.html">read_i32_pod</a>
+        <a href="fn-read_named_header.html">read_named_header</a>
+        <a href="type-RowCursor.html">RowCursor</a>
+        <a href="type-RowField.html">RowField</a>
+        <a href="type-RowListCursor.html">RowListCursor</a>
+        <a href="type-RowSchema.html">RowSchema</a>
+        <a href="type-RowType.html">RowType</a>
+        <a href="type-RowValue.html">RowValue</a>
+        <a href="type-RowWriter.html">RowWriter</a>
         <a href="type-Shared.html" aria-current="page">Shared</a>
         <a href="fn-shared.html">shared</a>
-        <a href="fn-write_message.html">write_message</a>
+        <a href="fn-skip_wire_value.html">skip_wire_value</a>
+        <a href="fn-snake.html">snake</a>
+        <a href="type-StructMeta.html">StructMeta</a>
+        <a href="type-TypeResolver.html">TypeResolver</a>
+        <a href="type-UnionMeta.html">UnionMeta</a>
+        <a href="fn-write_f32_array.html">write_f32_array</a>
+        <a href="fn-write_f64_array.html">write_f64_array</a>
+        <a href="fn-write_i32_array.html">write_i32_array</a>
+        <a href="fn-write_i64_array.html">write_i64_array</a>
+        <a href="fn-write_named_header.html">write_named_header</a>
+        <a href="fn-write_raw_array.html">write_raw_array</a>
         <div class="grp">All items</div>
         <a href="index.html">API index</a>
       </aside>
@@ -44,25 +74,20 @@
       <article class="article">
         <p class="eyebrow">API · struct</p>
         <h2>Shared</h2>
-        <p class="api-meta">Messages · defined at <a href="https://github.com/moonbitstack/moonfory/blob/master/src/codec.mbt#L294">codec.mbt:294</a></p>
+        <p class="api-meta">Elsewhere · defined at <a href="https://github.com/moonbitstack/moonfory/blob/master/src/graph/ref.mbt#L7">graph/ref.mbt:7</a></p>
         <div class="code wrap"><button class="copy" data-copy>copy</button><pre>pub(all) struct Shared[T] {
   key : Int32
   value : T
 }</pre></div>
-        <p>A value that may be written more than once, or that takes part in a cycle.</p>
-        <p>MoonBit has no identity to infer sharing from — <code>physical_equal</code> is a hint and not a promise — so the key is the caller's, the way <code>Rc</code> is the caller's in Rust: two writes of the same key send the value once and point at it afterwards.</p>
+        <p>A value that may be written more than once, or participate in a cycle.</p>
         <h3>Fields</h3>
-        <table class="api-table">
-        <tr><th>Field</th><th>Meaning</th></tr>
-        <tr><td><code>key : Int32</code></td><td><p>The name the caller gives the value.</p></td></tr>
-        <tr><td><code>value : T</code></td><td><p>The value itself.</p></td></tr>
-        </table>
+        <p class="api-variants"><code>key</code> <code>value</code></p>
         <h3>Built in</h3>
         <p class="api-impls">derives <code>Eq</code> <code>@debug.Debug</code></p>
         <p class="api-impls"><code>pub impl[T : Codec] Codec for Shared[T]</code></p>
         <p class="api-src">Generated from <code>src/pkg.generated.mbti</code> and the doc comments beside this declaration.</p>
         <nav class="pager" aria-label="Previous and next">
-        <a class="prev" href="fn-read_message.html"><span>previous</span>read_message</a>
+        <a class="prev" href="type-RowWriter.html"><span>previous</span>RowWriter</a>
         <a class="next" href="fn-shared.html"><span>next</span>shared</a>
         </nav>
       </article>

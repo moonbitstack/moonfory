@@ -1,0 +1,141 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/moonfory/graph"
+
+import {
+  "moonbitlang/core/bigint",
+  "moonbitlang/core/buffer",
+  "moonbitlang/core/debug",
+  "moonbitlang/core/set",
+  "moonbitstack/moondate",
+  "moonbitstack/moonfory/meta",
+  "moonbitstack/moonfory/wire",
+  "moonbitstack/moonknob",
+  "moonbitstack/moonuuid",
+  "moonbitstack/moonvar/pod",
+  "moonbitstack/moonvar/slice",
+}
+
+// Values
+pub fn bfloat(Int32) -> Double
+
+pub fn[T : Codec] dump(T, @buffer.Buffer, config? : @wire.Config, xlang? : Bool, track_ref? : Bool, check_string? : Bool, depth? : Int32, fields? : Int32, graph? : Int32, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[@wire.Config]) -> Unit raise
+
+pub fn[T : Codec] dumps(T, config? : @wire.Config, xlang? : Bool, track_ref? : Bool, check_string? : Bool, depth? : Int32, fields? : Int32, graph? : Int32, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[@wire.Config]) -> Bytes raise
+
+pub fn half(Int32) -> Double
+
+#callsite(autofill(loc))
+pub fn[T : Codec] load(@wire.Reader, loc~ : SourceLoc) -> T raise
+
+#callsite(autofill(loc))
+pub fn[T : Codec] loads(BytesView, schemas? : Array[@meta.StructMeta], config? : @wire.Config, xlang? : Bool, track_ref? : Bool, check_string? : Bool, depth? : Int32, fields? : Int32, graph? : Int32, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[@wire.Config], loc~ : SourceLoc) -> T raise
+
+pub fn read_body(@wire.Reader, @wire.TypeId) -> Value raise
+
+pub fn read_f32_pod(@wire.Reader) -> @pod.PodView raise
+
+pub fn read_f64_pod(@wire.Reader) -> @pod.PodView raise
+
+pub fn read_i32_pod(@wire.Reader) -> @pod.PodView raise
+
+pub fn[T : Codec] read_message(@wire.Reader) -> T raise
+
+pub fn read_value(@wire.Reader) -> Value raise
+
+pub fn[T] shared(Int32, T) -> Shared[T]
+
+pub fn write_body(@wire.Writer, Value) -> Unit raise
+
+pub fn write_f32_array(@wire.Writer, ArrayView[Float]) -> Unit
+
+pub fn write_f64_array(@wire.Writer, ArrayView[Double]) -> Unit
+
+pub fn write_i32_array(@wire.Writer, ArrayView[Int32]) -> Unit
+
+pub fn write_i64_array(@wire.Writer, ArrayView[Int64]) -> Unit
+
+pub fn[T : Codec] write_message(@wire.Writer, T) -> Unit raise
+
+pub fn write_raw_array(@wire.Writer, @wire.TypeId, @slice.MutByteSlice) -> Unit raise
+
+pub fn write_value(@wire.Writer, Value) -> Unit raise
+
+pub fn write_value_data(@wire.Writer, Value) -> Unit raise
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct Shared[T] {
+  key : Int32
+  value : T
+}
+pub fn[T : Eq] Shared::equal(Self[T], Self[T]) -> Bool
+pub fn[T : Eq] Shared::not_equal(Self[T], Self[T]) -> Bool
+pub fn[T : Codec] Shared::read_data(@wire.Reader, @wire.TypeId) -> Self[T] raise
+pub fn[T : @debug.Debug] Shared::to_repr(Self[T]) -> @debug.Repr
+pub fn[T : Codec] Shared::ty(Self[T]) -> @wire.TypeId
+pub fn[T : Codec] Shared::write_data(Self[T], @wire.Writer) -> Unit raise
+pub impl[T : Codec] Codec for Shared[T]
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Value {
+  Null
+  Bool(Bool)
+  Int(Int64)
+  UInt(UInt64)
+  Float(Double)
+  Str(String)
+  Binary(Bytes)
+  List(@wire.TypeId, Array[Value])
+  Map(Array[(Value, Value)])
+  Struct(@meta.StructMeta, Array[(String, Value)])
+  Enum(Int32, Int32)
+  Timestamp(Int64, Int32)
+  Date(Int64)
+  Duration(Int64, Int32)
+  Decimal(Int32, @bigint.BigInt)
+  Shared(Int32, Value)
+  Pointer(Int32)
+}
+#alias("_[_]")
+pub fn Value::at(Self, String) -> Self
+pub fn Value::equal(Self, Self) -> Bool
+pub fn Value::not_equal(Self, Self) -> Bool
+pub fn Value::output(Self, &Logger) -> Unit
+pub fn Value::read_data(@wire.Reader, @wire.TypeId) -> Self raise
+pub fn Value::to_repr(Self) -> @debug.Repr
+pub fn Value::to_string(Self) -> String
+pub fn Value::ty(Self) -> @wire.TypeId
+pub fn Value::write_data(Self, @wire.Writer) -> Unit raise
+pub impl Show for Value
+pub impl Codec for Value
+
+// Type aliases
+
+// Traits
+pub(open) trait Codec {
+  fn ty(Self) -> @wire.TypeId
+  fn write_data(Self, @wire.Writer) -> Unit raise
+  fn read_data(@wire.Reader, @wire.TypeId) -> Self raise
+}
+pub impl Codec for Bool
+pub impl Codec for Byte
+pub impl Codec for Int32
+pub impl Codec for Int64
+pub impl Codec for UInt32
+pub impl Codec for UInt64
+pub impl Codec for Float
+pub impl Codec for Double
+pub impl Codec for String
+pub impl[T : Codec] Codec for T?
+pub impl[T : Codec] Codec for FixedArray[T]
+pub impl Codec for Bytes
+pub impl Codec for @bigint.BigInt
+pub impl[T : Codec] Codec for Array[T]
+pub impl[K : Codec + Hash + Eq, V : Codec] Codec for Map[K, V]
+pub impl[T : Codec + Hash + Eq] Codec for @set.Set[T]
+pub impl Codec for @moondate.Date
+pub impl Codec for @moondate.Moment
+pub impl Codec for @moondate.Span
+pub impl Codec for @moonuuid.Uuid

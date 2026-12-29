@@ -5,7 +5,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>struct RowCursor — moonfory API</title>
-    <meta name="description" content="A reader over one row's bytes, with random access to any field." />
+    <meta name="description" content="Zero-deserialization random-access cursor over one binary row." />
     <link rel="stylesheet" href="../assets/style.css" />
     <script type="module" src="../assets/scrollbar.js"></script>
     <link rel="icon" href="../assets/logo.svg" type="image/svg+xml" />
@@ -27,13 +27,46 @@
 
     <main class="docs">
       <aside class="rail" aria-label="Contents">
-        <div class="grp">Row format</div>
-        <a href="type-Row.html">Row</a>
+        <div class="grp">Elsewhere</div>
+        <a href="fn-bfloat.html">bfloat</a>
+        <a href="fn-compare_field.html">compare_field</a>
+        <a href="fn-compare_identifier.html">compare_identifier</a>
+        <a href="fn-compare_text.html">compare_text</a>
+        <a href="fn-decode_meta_string.html">decode_meta_string</a>
+        <a href="fn-default_of_field.html">default_of_field</a>
+        <a href="trait-ExtCodec.html">ExtCodec</a>
+        <a href="type-FieldMeta.html">FieldMeta</a>
+        <a href="fn-half.html">half</a>
+        <a href="fn-match_schemas.html">match_schemas</a>
+        <a href="type-MetaContext.html">MetaContext</a>
+        <a href="type-MetaEncoding.html">MetaEncoding</a>
+        <a href="type-MetaString.html">MetaString</a>
+        <a href="type-MetaStringTable.html">MetaStringTable</a>
+        <a href="fn-murmur3_low32.html">murmur3_low32</a>
+        <a href="fn-read_f32_pod.html">read_f32_pod</a>
+        <a href="fn-read_f64_pod.html">read_f64_pod</a>
+        <a href="fn-read_i32_pod.html">read_i32_pod</a>
+        <a href="fn-read_named_header.html">read_named_header</a>
         <a href="type-RowCursor.html" aria-current="page">RowCursor</a>
         <a href="type-RowField.html">RowField</a>
+        <a href="type-RowListCursor.html">RowListCursor</a>
         <a href="type-RowSchema.html">RowSchema</a>
         <a href="type-RowType.html">RowType</a>
         <a href="type-RowValue.html">RowValue</a>
+        <a href="type-RowWriter.html">RowWriter</a>
+        <a href="type-Shared.html">Shared</a>
+        <a href="fn-shared.html">shared</a>
+        <a href="fn-skip_wire_value.html">skip_wire_value</a>
+        <a href="fn-snake.html">snake</a>
+        <a href="type-StructMeta.html">StructMeta</a>
+        <a href="type-TypeResolver.html">TypeResolver</a>
+        <a href="type-UnionMeta.html">UnionMeta</a>
+        <a href="fn-write_f32_array.html">write_f32_array</a>
+        <a href="fn-write_f64_array.html">write_f64_array</a>
+        <a href="fn-write_i32_array.html">write_i32_array</a>
+        <a href="fn-write_i64_array.html">write_i64_array</a>
+        <a href="fn-write_named_header.html">write_named_header</a>
+        <a href="fn-write_raw_array.html">write_raw_array</a>
         <div class="grp">All items</div>
         <a href="index.html">API index</a>
       </aside>
@@ -41,7 +74,7 @@
       <article class="article">
         <p class="eyebrow">API · struct</p>
         <h2>RowCursor</h2>
-        <p class="api-meta">Row format · defined at <a href="https://github.com/moonbitstack/moonfory/blob/master/src/row.mbt#L770">row.mbt:770</a></p>
+        <p class="api-meta">Elsewhere · defined at <a href="https://github.com/moonbitstack/moonfory/blob/master/src/row/cursor.mbt#L101">row/cursor.mbt:101</a></p>
         <div class="code wrap"><button class="copy" data-copy>copy</button><pre>pub struct RowCursor {
   view : BytesView
   schema : RowSchema
@@ -49,22 +82,69 @@
   fixed : Int32
   base : Int32
 }</pre></div>
-        <p>A reader over one row's bytes, with random access to any field.</p>
-        <p>Build it from the same schema the row was written with, and from the bytes <code>finish</code> produced. <code>base</code> is normally zero; it is non-zero only when this cursor reads a nested struct inside a larger row.</p>
+        <p>Zero-deserialization random-access cursor over one binary row.</p>
         <h3>Fields</h3>
-        <table class="api-table">
-        <tr><th>Field</th><th>Meaning</th></tr>
-        <tr><td><code>view : BytesView</code></td><td><p>The bytes being read.</p></td></tr>
-        <tr><td><code>schema : RowSchema</code></td><td><p>The schema the row was written with, so that a field can be found without reading the ones in front of it.</p></td></tr>
-        <tr><td><code>bitmap_size : Int32</code></td><td><p>How many bytes of null bitmap the row begins with: the field count rounded up to eight bytes.</p></td></tr>
-        <tr><td><code>fixed : Int32</code></td><td><p>The width of one field's slot, eight bytes in this variant.</p></td></tr>
-        <tr><td><code>base : Int32</code></td><td><p>Where this row starts inside the buffer. Normally zero; non-zero only when a cursor reads a struct nested inside a larger row.</p></td></tr>
-        </table>
+        <p class="api-variants"><code>view</code> <code>schema</code> <code>bitmap_size</code> <code>fixed</code> <code>base</code></p>
         <h3>Methods</h3>
+        <div class="api-method" id="get_bool">
+        <h4><a class="anchor" href="#get_bool">get_bool</a></h4>
+        <div class="sig"><pre>fn RowCursor::get_bool(Self, Int32) -&gt; Bool</pre></div>
+        <p>Unboxed <code>Bool</code> read for field <code>i</code>.</p>
+        </div>
+        <div class="api-method" id="get_bytes_view">
+        <h4><a class="anchor" href="#get_bytes_view">get_bytes_view</a></h4>
+        <div class="sig"><pre>fn RowCursor::get_bytes_view(Self, Int32) -&gt; BytesView</pre></div>
+        <p>Zero-copy <code>BytesView</code> for a variable-length <code>Binary</code> or <code>String</code> field.</p>
+        </div>
+        <div class="api-method" id="get_f32">
+        <h4><a class="anchor" href="#get_f32">get_f32</a></h4>
+        <div class="sig"><pre>fn RowCursor::get_f32(Self, Int32) -&gt; Float</pre></div>
+        <p>Unboxed <code>Float</code> read for field <code>i</code> (zero heap allocation).</p>
+        </div>
+        <div class="api-method" id="get_f64">
+        <h4><a class="anchor" href="#get_f64">get_f64</a></h4>
+        <div class="sig"><pre>fn RowCursor::get_f64(Self, Int32) -&gt; Double</pre></div>
+        <p>Unboxed <code>Double</code> read for field <code>i</code> (zero heap allocation).</p>
+        </div>
         <div class="api-method" id="get_field">
         <h4><a class="anchor" href="#get_field">get_field</a></h4>
         <div class="sig"><pre>fn RowCursor::get_field(Self, Int32) -&gt; RowValue raise</pre></div>
-        <p>Read field <code>i</code>. A null field returns <code>RowValue::Null</code>; a variable field is read from the offset and size in its slot.</p>
+        <p>Read field <code>i</code> as a boxed <code>RowValue</code> (also accessible via <code>cur[i]</code>).</p>
+        </div>
+        <div class="api-method" id="get_i16">
+        <h4><a class="anchor" href="#get_i16">get_i16</a></h4>
+        <div class="sig"><pre>fn RowCursor::get_i16(Self, Int32) -&gt; Int32</pre></div>
+        <p>Unboxed <code>Int16</code> read for field <code>i</code>.</p>
+        </div>
+        <div class="api-method" id="get_i32">
+        <h4><a class="anchor" href="#get_i32">get_i32</a></h4>
+        <div class="sig"><pre>fn RowCursor::get_i32(Self, Int32) -&gt; Int32</pre></div>
+        <p>Unboxed <code>Int32</code> read for field <code>i</code> (zero heap allocation).</p>
+        </div>
+        <div class="api-method" id="get_i64">
+        <h4><a class="anchor" href="#get_i64">get_i64</a></h4>
+        <div class="sig"><pre>fn RowCursor::get_i64(Self, Int32) -&gt; Int64</pre></div>
+        <p>Unboxed <code>Int64</code> read for field <code>i</code> (zero heap allocation).</p>
+        </div>
+        <div class="api-method" id="get_i8">
+        <h4><a class="anchor" href="#get_i8">get_i8</a></h4>
+        <div class="sig"><pre>fn RowCursor::get_i8(Self, Int32) -&gt; Int32</pre></div>
+        <p>Unboxed <code>Int8</code> read for field <code>i</code>.</p>
+        </div>
+        <div class="api-method" id="get_list_cursor">
+        <h4><a class="anchor" href="#get_list_cursor">get_list_cursor</a></h4>
+        <div class="sig"><pre>fn RowCursor::get_list_cursor(Self, Int32) -&gt; RowListCursor?</pre></div>
+        <p>Open a <code>RowListCursor</code> for an <code>Array</code> field.</p>
+        </div>
+        <div class="api-method" id="get_str_view">
+        <h4><a class="anchor" href="#get_str_view">get_str_view</a></h4>
+        <div class="sig"><pre>fn RowCursor::get_str_view(Self, Int32) -&gt; StringView raise</pre></div>
+        <p>Decoded <code>StringView</code> for a <code>String</code> field.</p>
+        </div>
+        <div class="api-method" id="get_struct_cursor">
+        <h4><a class="anchor" href="#get_struct_cursor">get_struct_cursor</a></h4>
+        <div class="sig"><pre>fn RowCursor::get_struct_cursor(Self, Int32) -&gt; Self?</pre></div>
+        <p>Open a zero-deserialization nested <code>RowCursor</code> for a <code>Struct</code> field.</p>
         </div>
         <div class="api-method" id="is_null">
         <h4><a class="anchor" href="#is_null">is_null</a></h4>
@@ -74,16 +154,16 @@
         <div class="api-method" id="length">
         <h4><a class="anchor" href="#length">length</a></h4>
         <div class="sig"><pre>fn RowCursor::length(Self) -&gt; Int32</pre></div>
-        <p>The number of fields in the row.</p>
+        <p>Number of fields in the row.</p>
         </div>
         <div class="api-method" id="new">
         <h4><a class="anchor" href="#new">new</a></h4>
         <div class="sig"><pre>fn RowCursor::new(BytesView, RowSchema, base? : Int32) -&gt; Self</pre></div>
-        <p>Open a cursor over a row's bytes. <code>base</code> defaults to zero for a top-level row.</p>
+        <p>Open a cursor over a row's bytes.</p>
         </div>
         <p class="api-src">Generated from <code>src/pkg.generated.mbti</code> and the doc comments beside this declaration.</p>
         <nav class="pager" aria-label="Previous and next">
-        <a class="prev" href="type-Row.html"><span>previous</span>Row</a>
+        <a class="prev" href="fn-read_named_header.html"><span>previous</span>read_named_header</a>
         <a class="next" href="type-RowField.html"><span>next</span>RowField</a>
         </nav>
       </article>
